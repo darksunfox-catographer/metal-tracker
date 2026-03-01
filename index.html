@@ -106,6 +106,8 @@
 
     input[type="text"],
     input[type="number"],
+    input[type="email"],
+    input[type="password"],
     textarea,
     select {
       background: var(--surface);
@@ -307,6 +309,58 @@
       font-size: 0.75rem;
     }
 
+    /* ── LOGIN ── */
+    #login-screen {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 60vh;
+      padding: 2rem;
+    }
+    .login-box {
+      width: 100%;
+      max-width: 380px;
+      border: 1px solid var(--border);
+      padding: 2.5rem;
+      background: var(--surface);
+    }
+    .login-box h2 {
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      letter-spacing: 5px;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 2rem;
+      text-align: center;
+    }
+    .login-box .field { margin-bottom: 1.2rem; }
+    .login-error {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      color: var(--accent2);
+      margin-top: 1rem;
+      text-align: center;
+      min-height: 1.2rem;
+    }
+    .logout-btn {
+      position: absolute;
+      right: 1.5rem;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 0.65rem;
+      letter-spacing: 2px;
+      padding: 0.4rem 0.9rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .logout-btn:hover { border-color: var(--accent); color: var(--accent2); }
+    #main-ui { display: none; }
+
     @media (max-width: 640px) {
       .form-grid { grid-template-columns: 1fr; }
       .field.full { grid-column: 1; }
@@ -321,136 +375,157 @@
 <header>
   <h1>Metal Tracker</h1>
   <p class="subtitle">2026 &mdash; Album Log</p>
+  <button class="logout-btn" id="logoutBtn" onclick="logout()" style="display:none">Sign Out</button>
 </header>
 
-<nav>
-  <button class="nav-btn active" id="nav-log" onclick="showView('log', this)">Log Album</button>
-  <button class="nav-btn" id="nav-library" onclick="showView('library', this)">Library</button>
-</nav>
-
-<!-- LOG FORM -->
-<div id="view-log" class="view active">
-  <form id="albumForm">
-    <div class="form-grid">
-
-      <div class="field">
-        <label for="artist">Artist *</label>
-        <input type="text" id="artist" required placeholder="e.g. Darkthrone"/>
-      </div>
-
-      <div class="field">
-        <label for="album">Album *</label>
-        <input type="text" id="album" required placeholder="e.g. Transilvanian Hunger"/>
-      </div>
-
-      <div class="field">
-        <label for="year">Year *</label>
-        <input type="number" id="year" required placeholder="1994" min="1900" max="2099"/>
-      </div>
-
-      <div class="field">
-        <label for="country">Country</label>
-        <input type="text" id="country" placeholder="e.g. Norway"/>
-      </div>
-
-      <div class="field full">
-        <label>Format</label>
-        <div class="pill-group">
-          <input type="radio" name="format" id="fmt-fl"     value="Full Length"/><label for="fmt-fl">Full Length</label>
-          <input type="radio" name="format" id="fmt-ep"     value="EP"/><label for="fmt-ep">EP</label>
-          <input type="radio" name="format" id="fmt-demo"   value="Demo"/><label for="fmt-demo">Demo</label>
-          <input type="radio" name="format" id="fmt-single" value="Single"/><label for="fmt-single">Single</label>
-          <input type="radio" name="format" id="fmt-live"   value="Concert"/><label for="fmt-live">Concert</label>
-        </div>
-      </div>
-
-      <div class="field full">
-        <label for="genre">Genre</label>
-        <input type="text" id="genre" placeholder="e.g. Black Metal, Death Metal"/>
-      </div>
-
-      <div class="field full">
-        <label for="standouts">Standout Tracks</label>
-        <input type="text" id="standouts" placeholder="Track 1, Track 2, Track 3"/>
-      </div>
-
-      <div class="field full">
-        <label for="thoughts">Thoughts</label>
-        <textarea id="thoughts" placeholder="Write your impressions..."></textarea>
-      </div>
-
-      <div class="field full">
-        <label>Grade</label>
-        <div class="grade-group">
-          <input type="radio" name="grade" id="g-a-hi" value="A>"/> <label for="g-a-hi">A&gt;</label>
-          <input type="radio" name="grade" id="g-a"    value="A"/>  <label for="g-a">A</label>
-          <input type="radio" name="grade" id="g-a-lo" value="<A"/> <label for="g-a-lo">&lt;A</label>
-          <input type="radio" name="grade" id="g-b-hi" value="B>"/> <label for="g-b-hi">B&gt;</label>
-          <input type="radio" name="grade" id="g-b"    value="B"/>  <label for="g-b">B</label>
-          <input type="radio" name="grade" id="g-b-lo" value="<B"/> <label for="g-b-lo">&lt;B</label>
-          <input type="radio" name="grade" id="g-c-hi" value="C>"/> <label for="g-c-hi">C&gt;</label>
-          <input type="radio" name="grade" id="g-c"    value="C"/>  <label for="g-c">C</label>
-          <input type="radio" name="grade" id="g-c-lo" value="<C"/> <label for="g-c-lo">&lt;C</label>
-          <input type="radio" name="grade" id="g-d-hi" value="D>"/> <label for="g-d-hi">D&gt;</label>
-          <input type="radio" name="grade" id="g-d"    value="D"/>  <label for="g-d">D</label>
-          <input type="radio" name="grade" id="g-d-lo" value="<D"/> <label for="g-d-lo">&lt;D</label>
-          <input type="radio" name="grade" id="g-f-hi" value="F>"/> <label for="g-f-hi">F&gt;</label>
-          <input type="radio" name="grade" id="g-f"    value="F"/>  <label for="g-f">F</label>
-        </div>
-      </div>
-
-      <div class="field">
-        <label>Full Listen?</label>
-        <div class="pill-group">
-          <input type="radio" name="full_listen" id="fl-yes" value="yes"/><label for="fl-yes">Yes</label>
-          <input type="radio" name="full_listen" id="fl-no"  value="no"/> <label for="fl-no">No</label>
-        </div>
-      </div>
-
-      <div class="field">
-        <label>Relistenable?</label>
-        <div class="pill-group">
-          <input type="radio" name="relistenable" id="rl-yes" value="yes"/><label for="rl-yes">Yes</label>
-          <input type="radio" name="relistenable" id="rl-no"  value="no"/> <label for="rl-no">No</label>
-        </div>
-      </div>
-
+<!-- LOGIN SCREEN -->
+<div id="login-screen">
+  <div class="login-box">
+    <h2>Sign In</h2>
+    <div class="field">
+      <label for="loginEmail">Email</label>
+      <input type="email" id="loginEmail" placeholder="your@email.com"/>
     </div>
-
-    <button type="submit" class="submit-btn" id="submitBtn">— Log Album —</button>
-    <div class="toast" id="toast"></div>
-  </form>
-</div>
-
-<!-- LIBRARY -->
-<div id="view-library" class="view">
-  <div class="library-controls">
-    <input type="text" id="searchInput" placeholder="Search artist, album, genre..."/>
-    <input type="number" id="yearFilter" placeholder="Filter by year..." min="1900" max="2099"/>
-    <select id="gradeFilter">
-      <option value="">All Grades</option>
-      <option value="A>">A&gt;</option>
-      <option value="A">A</option>
-      <option value="<A">&lt;A</option>
-      <option value="B>">B&gt;</option>
-      <option value="B">B</option>
-      <option value="<B">&lt;B</option>
-      <option value="C>">C&gt;</option>
-      <option value="C">C</option>
-      <option value="<C">&lt;C</option>
-      <option value="D>">D&gt;</option>
-      <option value="D">D</option>
-      <option value="<D">&lt;D</option>
-      <option value="F>">F&gt;</option>
-      <option value="F">F</option>
-    </select>
-    <button class="clear-btn" onclick="clearFilters()">Clear</button>
-  </div>
-  <div class="count-line" id="countLine"></div>
-  <div id="tableWrap">
-    <div class="loading">Loading records...</div>
+    <div class="field">
+      <label for="loginPassword">Password</label>
+      <input type="password" id="loginPassword" placeholder="••••••••"/>
+    </div>
+    <button class="submit-btn" id="loginBtn" onclick="login()">— Enter —</button>
+    <div class="login-error" id="loginError"></div>
   </div>
 </div>
+
+<!-- MAIN UI (hidden until logged in) -->
+<div id="main-ui">
+  <nav>
+    <button class="nav-btn active" id="nav-log" onclick="showView('log', this)">Log Album</button>
+    <button class="nav-btn" id="nav-library" onclick="showView('library', this)">Library</button>
+  </nav>
+
+  <!-- LOG FORM -->
+  <div id="view-log" class="view active">
+    <form id="albumForm">
+      <div class="form-grid">
+
+        <div class="field">
+          <label for="artist">Artist *</label>
+          <input type="text" id="artist" required placeholder="e.g. Darkthrone"/>
+        </div>
+
+        <div class="field">
+          <label for="album">Album *</label>
+          <input type="text" id="album" required placeholder="e.g. Transilvanian Hunger"/>
+        </div>
+
+        <div class="field">
+          <label for="year">Year *</label>
+          <input type="number" id="year" required placeholder="1994" min="1900" max="2099"/>
+        </div>
+
+        <div class="field">
+          <label for="country">Country</label>
+          <input type="text" id="country" placeholder="e.g. Norway"/>
+        </div>
+
+        <div class="field full">
+          <label>Format</label>
+          <div class="pill-group">
+            <input type="radio" name="format" id="fmt-fl"     value="Full Length"/><label for="fmt-fl">Full Length</label>
+            <input type="radio" name="format" id="fmt-ep"     value="EP"/><label for="fmt-ep">EP</label>
+            <input type="radio" name="format" id="fmt-demo"   value="Demo"/><label for="fmt-demo">Demo</label>
+            <input type="radio" name="format" id="fmt-single" value="Single"/><label for="fmt-single">Single</label>
+            <input type="radio" name="format" id="fmt-live"   value="Concert"/><label for="fmt-live">Concert</label>
+          </div>
+        </div>
+
+        <div class="field full">
+          <label for="genre">Genre</label>
+          <input type="text" id="genre" placeholder="e.g. Black Metal, Death Metal"/>
+        </div>
+
+        <div class="field full">
+          <label for="standouts">Standout Tracks</label>
+          <input type="text" id="standouts" placeholder="Track 1, Track 2, Track 3"/>
+        </div>
+
+        <div class="field full">
+          <label for="thoughts">Thoughts</label>
+          <textarea id="thoughts" placeholder="Write your impressions..."></textarea>
+        </div>
+
+        <div class="field full">
+          <label>Grade</label>
+          <div class="grade-group">
+            <input type="radio" name="grade" id="g-a-hi" value="A>"/> <label for="g-a-hi">A&gt;</label>
+            <input type="radio" name="grade" id="g-a"    value="A"/>  <label for="g-a">A</label>
+            <input type="radio" name="grade" id="g-a-lo" value="<A"/> <label for="g-a-lo">&lt;A</label>
+            <input type="radio" name="grade" id="g-b-hi" value="B>"/> <label for="g-b-hi">B&gt;</label>
+            <input type="radio" name="grade" id="g-b"    value="B"/>  <label for="g-b">B</label>
+            <input type="radio" name="grade" id="g-b-lo" value="<B"/> <label for="g-b-lo">&lt;B</label>
+            <input type="radio" name="grade" id="g-c-hi" value="C>"/> <label for="g-c-hi">C&gt;</label>
+            <input type="radio" name="grade" id="g-c"    value="C"/>  <label for="g-c">C</label>
+            <input type="radio" name="grade" id="g-c-lo" value="<C"/> <label for="g-c-lo">&lt;C</label>
+            <input type="radio" name="grade" id="g-d-hi" value="D>"/> <label for="g-d-hi">D&gt;</label>
+            <input type="radio" name="grade" id="g-d"    value="D"/>  <label for="g-d">D</label>
+            <input type="radio" name="grade" id="g-d-lo" value="<D"/> <label for="g-d-lo">&lt;D</label>
+            <input type="radio" name="grade" id="g-f-hi" value="F>"/> <label for="g-f-hi">F&gt;</label>
+            <input type="radio" name="grade" id="g-f"    value="F"/>  <label for="g-f">F</label>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Full Listen?</label>
+          <div class="pill-group">
+            <input type="radio" name="full_listen" id="fl-yes" value="yes"/><label for="fl-yes">Yes</label>
+            <input type="radio" name="full_listen" id="fl-no"  value="no"/> <label for="fl-no">No</label>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Relistenable?</label>
+          <div class="pill-group">
+            <input type="radio" name="relistenable" id="rl-yes" value="yes"/><label for="rl-yes">Yes</label>
+            <input type="radio" name="relistenable" id="rl-no"  value="no"/> <label for="rl-no">No</label>
+          </div>
+        </div>
+
+      </div>
+
+      <button type="submit" class="submit-btn" id="submitBtn">— Log Album —</button>
+      <div class="toast" id="toast"></div>
+    </form>
+  </div>
+
+  <!-- LIBRARY -->
+  <div id="view-library" class="view">
+    <div class="library-controls">
+      <input type="text" id="searchInput" placeholder="Search artist, album, genre..."/>
+      <input type="number" id="yearFilter" placeholder="Filter by year..." min="1900" max="2099"/>
+      <select id="gradeFilter">
+        <option value="">All Grades</option>
+        <option value="A>">A&gt;</option>
+        <option value="A">A</option>
+        <option value="<A">&lt;A</option>
+        <option value="B>">B&gt;</option>
+        <option value="B">B</option>
+        <option value="<B">&lt;B</option>
+        <option value="C>">C&gt;</option>
+        <option value="C">C</option>
+        <option value="<C">&lt;C</option>
+        <option value="D>">D&gt;</option>
+        <option value="D">D</option>
+        <option value="<D">&lt;D</option>
+        <option value="F>">F&gt;</option>
+        <option value="F">F</option>
+      </select>
+      <button class="clear-btn" onclick="clearFilters()">Clear</button>
+    </div>
+    <div class="count-line" id="countLine"></div>
+    <div id="tableWrap">
+      <div class="loading">Loading records...</div>
+    </div>
+  </div>
+</div><!-- /main-ui -->
 
 <script>
   const { createClient } = supabase;
@@ -463,6 +538,54 @@
   let sortCol = 'added_at';
   let sortDir = 'desc';
 
+  // ── AUTH ──
+  async function init() {
+    const { data: { session } } = await db.auth.getSession();
+    if (session) showApp();
+  }
+
+  async function login() {
+    const email    = document.getElementById('loginEmail').value.trim();
+    const password = document.getElementById('loginPassword').value;
+    const errEl    = document.getElementById('loginError');
+    const btn      = document.getElementById('loginBtn');
+
+    btn.disabled = true;
+    btn.textContent = '— Signing In... —';
+    errEl.textContent = '';
+
+    const { error } = await db.auth.signInWithPassword({ email, password });
+
+    if (error) {
+      errEl.textContent = 'Invalid email or password.';
+      btn.disabled = false;
+      btn.textContent = '— Enter —';
+    } else {
+      showApp();
+    }
+  }
+
+  async function logout() {
+    await db.auth.signOut();
+    document.getElementById('main-ui').style.display = 'none';
+    document.getElementById('login-screen').style.display = 'flex';
+    document.getElementById('logoutBtn').style.display = 'none';
+    document.getElementById('loginEmail').value = '';
+    document.getElementById('loginPassword').value = '';
+  }
+
+  function showApp() {
+    document.getElementById('login-screen').style.display = 'none';
+    document.getElementById('main-ui').style.display = 'block';
+    document.getElementById('logoutBtn').style.display = 'block';
+  }
+
+  // Allow pressing Enter in password field to log in
+  document.getElementById('loginPassword').addEventListener('keydown', e => {
+    if (e.key === 'Enter') login();
+  });
+
+  // ── NAVIGATION ──
   function showView(name, btn) {
     document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
     document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
@@ -471,6 +594,7 @@
     if (name === 'library') loadLibrary();
   }
 
+  // ── FORM SUBMIT ──
   document.getElementById('albumForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const btn = document.getElementById('submitBtn');
@@ -518,6 +642,7 @@
     setTimeout(() => { toast.style.display = 'none'; }, 4000);
   });
 
+  // ── LIBRARY ──
   async function loadLibrary() {
     document.getElementById('tableWrap').innerHTML = '<div class="loading">Loading records...</div>';
     const { data, error } = await db
@@ -635,6 +760,9 @@
   document.getElementById('searchInput').addEventListener('input', renderTable);
   document.getElementById('yearFilter').addEventListener('input', renderTable);
   document.getElementById('gradeFilter').addEventListener('change', renderTable);
+
+  // Start
+  init();
 </script>
 </body>
 </html>
