@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Metal Album Tracker</title>
+  <link href="https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&family=Share+Tech+Mono&family=Oswald:wght@300;400;600&display=swap" rel="stylesheet"/>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg:       #0a0a0a;
+      --surface:  #111111;
+      --surface2: #1a1a1a;
+      --border:   #2a2a2a;
+      --accent:   #b22222;
+      --accent2:  #ff4444;
+      --text:     #d4d0c8;
+      --muted:    #555;
+      --mono:     'Share Tech Mono', monospace;
+      --display:  'UnifrakturMaguntia', cursive;
+      --body:     'Oswald', sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--body);
+      font-weight: 300;
+      min-height: 100vh;
+    }
+
+    header {
+      border-bottom: 1px solid var(--border);
+      padding: 2.5rem 2rem 2rem;
+      text-align: center;
+      background: linear-gradient(180deg, #1c0000 0%, var(--bg) 100%);
+      position: relative;
+    }
+    header::after {
+      content: '';
+      position: absolute;
+      bottom: -1px; left: 50%;
+      transform: translateX(-50%);
+      width: 220px; height: 1px;
+      background: var(--accent);
+      box-shadow: 0 0 24px var(--accent);
+    }
+    h1 {
+      font-family: var(--display);
+      font-size: clamp(2.8rem, 7vw, 5.5rem);
+      color: #fff;
+      text-shadow: 0 0 50px rgba(178,34,34,0.7), 0 2px 0 #000;
+      line-height: 1;
+    }
+    .subtitle {
+      font-family: var(--mono);
+      font-size: 0.65rem;
+      color: var(--accent);
+      letter-spacing: 8px;
+      text-transform: uppercase;
+      margin-top: 0.6rem;
+    }
+
+    nav {
+      display: flex;
+      justify-content: center;
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-btn {
+      background: none;
+      border: none;
+      border-bottom: 2px solid transparent;
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      padding: 1rem 2.5rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      margin-bottom: -1px;
+    }
+    .nav-btn:hover { color: var(--text); }
+    .nav-btn.active { color: var(--accent2); border-bottom-color: var(--accent); }
+
+    .view { display: none; padding: 2.5rem 2rem; max-width: 860px; margin: 0 auto; }
+    .view.active { display: block; }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.4rem;
+    }
+    .field { display: flex; flex-direction: column; gap: 0.45rem; }
+    .field.full { grid-column: 1 / -1; }
+
+    label {
+      font-family: var(--mono);
+      font-size: 0.62rem;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    input[type="text"],
+    input[type="number"],
+    textarea,
+    select {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 0.85rem;
+      padding: 0.65rem 0.85rem;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      width: 100%;
+    }
+    input:focus, textarea:focus, select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px rgba(178,34,34,0.4), inset 0 0 20px rgba(178,34,34,0.04);
+    }
+    textarea { resize: vertical; min-height: 90px; }
+
+    .pill-group { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+    .pill-group input[type="radio"] { display: none; }
+    .pill-group label {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      letter-spacing: 1px;
+      color: var(--muted);
+      padding: 0.35rem 0.75rem;
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: all 0.15s;
+      user-select: none;
+    }
+    .pill-group input[type="radio"]:checked + label {
+      color: #fff;
+      border-color: var(--accent);
+      background: rgba(178,34,34,0.2);
+    }
+    .pill-group label:hover { border-color: var(--muted); color: var(--text); }
+
+    .grade-group {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(52px, 1fr));
+      gap: 0.4rem;
+    }
+    .grade-group input[type="radio"] { display: none; }
+    .grade-group label {
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      letter-spacing: 0;
+      text-align: center;
+      padding: 0.4rem 0.2rem;
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: all 0.15s;
+      color: var(--muted);
+      user-select: none;
+    }
+    .grade-group input[type="radio"]:checked + label {
+      color: #fff;
+      border-color: var(--accent);
+      background: rgba(178,34,34,0.25);
+      box-shadow: 0 0 10px rgba(178,34,34,0.3);
+    }
+    .grade-group label:hover { border-color: var(--muted); color: var(--text); }
+
+    .submit-btn {
+      margin-top: 2rem;
+      width: 100%;
+      background: var(--accent);
+      border: none;
+      color: #fff;
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      letter-spacing: 5px;
+      text-transform: uppercase;
+      padding: 1rem;
+      cursor: pointer;
+      transition: background 0.2s, box-shadow 0.2s;
+    }
+    .submit-btn:hover {
+      background: var(--accent2);
+      box-shadow: 0 0 30px rgba(178,34,34,0.5);
+    }
+    .submit-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .toast {
+      margin-top: 1rem;
+      padding: 0.75rem 1rem;
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      letter-spacing: 2px;
+      display: none;
+    }
+    .toast.success { border: 1px solid #2a5a2a; background: #0a1a0a; color: #5a5; }
+    .toast.error   { border: 1px solid var(--accent); background: #1a0000; color: var(--accent2); }
+
+    .library-controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr auto;
+      gap: 0.75rem;
+      margin-bottom: 1.5rem;
+      align-items: end;
+    }
+    .library-controls input,
+    .library-controls select {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      padding: 0.6rem 0.85rem;
+      outline: none;
+      width: 100%;
+    }
+    .library-controls input:focus,
+    .library-controls select:focus { border-color: var(--accent); }
+
+    .clear-btn {
+      background: none;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      letter-spacing: 2px;
+      padding: 0.6rem 1rem;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s;
+    }
+    .clear-btn:hover { border-color: var(--muted); color: var(--text); }
+
+    .count-line {
+      font-family: var(--mono);
+      font-size: 0.65rem;
+      letter-spacing: 3px;
+      color: var(--muted);
+      margin-bottom: 1rem;
+      text-transform: uppercase;
+    }
+    .count-line span { color: var(--accent2); }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+    thead tr { border-bottom: 1px solid var(--accent); }
+    th {
+      font-family: var(--mono);
+      font-size: 0.6rem;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--accent);
+      padding: 0.6rem 0.75rem;
+      text-align: left;
+      font-weight: 400;
+      cursor: pointer;
+      user-select: none;
+      white-space: nowrap;
+    }
+    th:hover { color: var(--accent2); }
+    th .sort-arrow { opacity: 0.3; margin-left: 4px; }
+    th.sorted .sort-arrow { opacity: 1; }
+
+    tbody tr {
+      border-bottom: 1px solid var(--border);
+      transition: background 0.1s;
+    }
+    tbody tr:hover { background: var(--surface2); }
+    td {
+      padding: 0.65rem 0.75rem;
+      font-family: var(--mono);
+      color: var(--text);
+      vertical-align: top;
+    }
+
+    td.grade-cell { font-weight: 600; font-size: 0.9rem; }
+    td.grade-cell[data-grade="A"] { color: #6aaa6a; }
+    td.grade-cell[data-grade="B"] { color: #8aaa4a; }
+    td.grade-cell[data-grade="C"] { color: #aaaa3a; }
+    td.grade-cell[data-grade="D"] { color: #dd8822; }
+    td.grade-cell[data-grade="F"] { color: #cc3333; }
+
+    .bool-yes { color: #4a8a4a; }
+    .bool-no  { color: var(--muted); }
+
+    .loading {
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      letter-spacing: 3px;
+      color: var(--muted);
+      text-align: center;
+      padding: 3rem;
+      text-transform: uppercase;
+    }
+
+    .thoughts-cell { max-width: 200px; }
+    .thoughts-short {
+      overflow: hidden;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      color: var(--muted);
+      font-size: 0.75rem;
+    }
+
+    @media (max-width: 640px) {
+      .form-grid { grid-template-columns: 1fr; }
+      .field.full { grid-column: 1; }
+      .library-controls { grid-template-columns: 1fr 1fr; }
+      table { font-size: 0.7rem; }
+      td, th { padding: 0.4rem 0.35rem; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Metal Tracker</h1>
+  <p class="subtitle">2026 &mdash; Album Log</p>
+</header>
+
+<nav>
+  <button class="nav-btn active" id="nav-log" onclick="showView('log', this)">Log Album</button>
+  <button class="nav-btn" id="nav-library" onclick="showView('library', this)">Library</button>
+</nav>
+
+<!-- LOG FORM -->
+<div id="view-log" class="view active">
+  <form id="albumForm">
+    <div class="form-grid">
+
+      <div class="field">
+        <label for="artist">Artist *</label>
+        <input type="text" id="artist" required placeholder="e.g. Darkthrone"/>
+      </div>
+
+      <div class="field">
+        <label for="album">Album *</label>
+        <input type="text" id="album" required placeholder="e.g. Transilvanian Hunger"/>
+      </div>
+
+      <div class="field">
+        <label for="year">Year *</label>
+        <input type="number" id="year" required placeholder="1994" min="1900" max="2099"/>
+      </div>
+
+      <div class="field">
+        <label for="country">Country</label>
+        <input type="text" id="country" placeholder="e.g. Norway"/>
+      </div>
+
+      <div class="field full">
+        <label>Format</label>
+        <div class="pill-group">
+          <input type="radio" name="format" id="fmt-fl"     value="Full Length"/><label for="fmt-fl">Full Length</label>
+          <input type="radio" name="format" id="fmt-ep"     value="EP"/><label for="fmt-ep">EP</label>
+          <input type="radio" name="format" id="fmt-demo"   value="Demo"/><label for="fmt-demo">Demo</label>
+          <input type="radio" name="format" id="fmt-single" value="Single"/><label for="fmt-single">Single</label>
+          <input type="radio" name="format" id="fmt-live"   value="Concert"/><label for="fmt-live">Concert</label>
+        </div>
+      </div>
+
+      <div class="field full">
+        <label for="genre">Genre</label>
+        <input type="text" id="genre" placeholder="e.g. Black Metal, Death Metal"/>
+      </div>
+
+      <div class="field full">
+        <label for="standouts">Standout Tracks</label>
+        <input type="text" id="standouts" placeholder="Track 1, Track 2, Track 3"/>
+      </div>
+
+      <div class="field full">
+        <label for="thoughts">Thoughts</label>
+        <textarea id="thoughts" placeholder="Write your impressions..."></textarea>
+      </div>
+
+      <div class="field full">
+        <label>Grade</label>
+        <div class="grade-group">
+          <input type="radio" name="grade" id="g-a-hi" value="A>"/> <label for="g-a-hi">A&gt;</label>
+          <input type="radio" name="grade" id="g-a"    value="A"/>  <label for="g-a">A</label>
+          <input type="radio" name="grade" id="g-a-lo" value="<A"/> <label for="g-a-lo">&lt;A</label>
+          <input type="radio" name="grade" id="g-b-hi" value="B>"/> <label for="g-b-hi">B&gt;</label>
+          <input type="radio" name="grade" id="g-b"    value="B"/>  <label for="g-b">B</label>
+          <input type="radio" name="grade" id="g-b-lo" value="<B"/> <label for="g-b-lo">&lt;B</label>
+          <input type="radio" name="grade" id="g-c-hi" value="C>"/> <label for="g-c-hi">C&gt;</label>
+          <input type="radio" name="grade" id="g-c"    value="C"/>  <label for="g-c">C</label>
+          <input type="radio" name="grade" id="g-c-lo" value="<C"/> <label for="g-c-lo">&lt;C</label>
+          <input type="radio" name="grade" id="g-d-hi" value="D>"/> <label for="g-d-hi">D&gt;</label>
+          <input type="radio" name="grade" id="g-d"    value="D"/>  <label for="g-d">D</label>
+          <input type="radio" name="grade" id="g-d-lo" value="<D"/> <label for="g-d-lo">&lt;D</label>
+          <input type="radio" name="grade" id="g-f-hi" value="F>"/> <label for="g-f-hi">F&gt;</label>
+          <input type="radio" name="grade" id="g-f"    value="F"/>  <label for="g-f">F</label>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Full Listen?</label>
+        <div class="pill-group">
+          <input type="radio" name="full_listen" id="fl-yes" value="yes"/><label for="fl-yes">Yes</label>
+          <input type="radio" name="full_listen" id="fl-no"  value="no"/> <label for="fl-no">No</label>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Relistenable?</label>
+        <div class="pill-group">
+          <input type="radio" name="relistenable" id="rl-yes" value="yes"/><label for="rl-yes">Yes</label>
+          <input type="radio" name="relistenable" id="rl-no"  value="no"/> <label for="rl-no">No</label>
+        </div>
+      </div>
+
+    </div>
+
+    <button type="submit" class="submit-btn" id="submitBtn">— Log Album —</button>
+    <div class="toast" id="toast"></div>
+  </form>
+</div>
+
+<!-- LIBRARY -->
+<div id="view-library" class="view">
+  <div class="library-controls">
+    <input type="text" id="searchInput" placeholder="Search artist, album, genre..."/>
+    <input type="number" id="yearFilter" placeholder="Filter by year..." min="1900" max="2099"/>
+    <select id="gradeFilter">
+      <option value="">All Grades</option>
+      <option value="A>">A&gt;</option>
+      <option value="A">A</option>
+      <option value="<A">&lt;A</option>
+      <option value="B>">B&gt;</option>
+      <option value="B">B</option>
+      <option value="<B">&lt;B</option>
+      <option value="C>">C&gt;</option>
+      <option value="C">C</option>
+      <option value="<C">&lt;C</option>
+      <option value="D>">D&gt;</option>
+      <option value="D">D</option>
+      <option value="<D">&lt;D</option>
+      <option value="F>">F&gt;</option>
+      <option value="F">F</option>
+    </select>
+    <button class="clear-btn" onclick="clearFilters()">Clear</button>
+  </div>
+  <div class="count-line" id="countLine"></div>
+  <div id="tableWrap">
+    <div class="loading">Loading records...</div>
+  </div>
+</div>
+
+<script>
+  const { createClient } = supabase;
+  const db = createClient(
+    'https://wxvayzyhyenoxoqaiztg.supabase.co',
+    'sb_publishable_X0Z5drfiybCphtkL6mEHqg_m3WzUipA'
+  );
+
+  let allRecords = [];
+  let sortCol = 'added_at';
+  let sortDir = 'desc';
+
+  function showView(name, btn) {
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('view-' + name).classList.add('active');
+    btn.classList.add('active');
+    if (name === 'library') loadLibrary();
+  }
+
+  document.getElementById('albumForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = document.getElementById('submitBtn');
+    btn.disabled = true;
+    btn.textContent = '— Logging... —';
+
+    const standoutsRaw = document.getElementById('standouts').value;
+    const standoutsArr = standoutsRaw
+      ? standoutsRaw.split(',').map(s => s.trim()).filter(Boolean)
+      : null;
+
+    const formatEl = document.querySelector('input[name="format"]:checked');
+    const gradeEl  = document.querySelector('input[name="grade"]:checked');
+    const flEl     = document.querySelector('input[name="full_listen"]:checked');
+    const rlEl     = document.querySelector('input[name="relistenable"]:checked');
+
+    const payload = {
+      artist:       document.getElementById('artist').value.trim(),
+      album:        document.getElementById('album').value.trim(),
+      year:         parseInt(document.getElementById('year').value) || null,
+      country:      document.getElementById('country').value.trim() || null,
+      format:       formatEl ? formatEl.value : null,
+      genre:        document.getElementById('genre').value.trim() || null,
+      standouts:    standoutsArr,
+      thoughts:     document.getElementById('thoughts').value.trim() || null,
+      grade:        gradeEl ? gradeEl.value : null,
+      full_listen:  flEl ? flEl.value === 'yes' : null,
+      relistenable: rlEl ? rlEl.value === 'yes' : null,
+    };
+
+    const { error } = await db.from('albums').insert(payload);
+    const toast = document.getElementById('toast');
+
+    if (error) {
+      toast.textContent = 'Error: ' + error.message;
+      toast.className = 'toast error';
+    } else {
+      toast.textContent = 'Album logged successfully';
+      toast.className = 'toast success';
+      e.target.reset();
+    }
+    toast.style.display = 'block';
+    btn.disabled = false;
+    btn.textContent = '— Log Album —';
+    setTimeout(() => { toast.style.display = 'none'; }, 4000);
+  });
+
+  async function loadLibrary() {
+    document.getElementById('tableWrap').innerHTML = '<div class="loading">Loading records...</div>';
+    const { data, error } = await db
+      .from('albums')
+      .select('*')
+      .order('added_at', { ascending: false });
+
+    if (error) {
+      document.getElementById('tableWrap').innerHTML = '<div class="loading">Error loading records: ' + error.message + '</div>';
+      return;
+    }
+    allRecords = data || [];
+    renderTable();
+  }
+
+  function renderTable() {
+    const search = document.getElementById('searchInput').value.toLowerCase();
+    const grade  = document.getElementById('gradeFilter').value;
+    const year   = document.getElementById('yearFilter').value;
+
+    let filtered = allRecords.filter(r => {
+      const matchSearch = !search || [r.artist, r.album, r.genre, r.country, r.thoughts, r.grade]
+        .some(f => f && String(f).toLowerCase().includes(search));
+      const matchGrade = !grade || r.grade === grade;
+      const matchYear  = !year  || String(r.year) === year;
+      return matchSearch && matchGrade && matchYear;
+    });
+
+    filtered.sort((a, b) => {
+      let av = a[sortCol] ?? '';
+      let bv = b[sortCol] ?? '';
+      if (typeof av === 'string') av = av.toLowerCase();
+      if (typeof bv === 'string') bv = bv.toLowerCase();
+      if (av < bv) return sortDir === 'asc' ? -1 : 1;
+      if (av > bv) return sortDir === 'asc' ? 1 : -1;
+      return 0;
+    });
+
+    document.getElementById('countLine').innerHTML =
+      `<span>${filtered.length}</span> of <span>${allRecords.length}</span> records`;
+
+    if (!filtered.length) {
+      document.getElementById('tableWrap').innerHTML = '<div class="loading">No records found.</div>';
+      return;
+    }
+
+    const cols = [
+      { key: 'added_at',    label: 'Date' },
+      { key: 'artist',      label: 'Artist' },
+      { key: 'album',       label: 'Album' },
+      { key: 'year',        label: 'Year' },
+      { key: 'genre',       label: 'Genre' },
+      { key: 'grade',       label: 'Grade' },
+      { key: 'full_listen', label: 'Full' },
+      { key: 'relistenable',label: 'Re-listen' },
+      { key: 'thoughts',    label: 'Thoughts' },
+    ];
+
+    const thead = cols.map(c => {
+      const isSorted = sortCol === c.key;
+      const arrow = sortDir === 'asc' ? '↑' : '↓';
+      return `<th class="${isSorted ? 'sorted' : ''}" onclick="setSort('${c.key}')">
+        ${c.label}<span class="sort-arrow">${isSorted ? arrow : '↕'}</span></th>`;
+    }).join('');
+
+    const tbody = filtered.map(r => {
+      const date = r.added_at
+        ? new Date(r.added_at).toLocaleDateString('en-US', { month:'short', day:'numeric' })
+        : '—';
+      const gradeFirst = r.grade ? r.grade.replace(/[^A-Za-z]/g, '').toUpperCase() : '';
+      const boolCell = val =>
+        val === true  ? '<span class="bool-yes">Yes</span>' :
+        val === false ? '<span class="bool-no">No</span>'   : '—';
+      const thoughtsTd = r.thoughts
+        ? `<div class="thoughts-short">${esc(r.thoughts)}</div>` : '—';
+
+      return `<tr>
+        <td>${date}</td>
+        <td>${esc(r.artist || '—')}</td>
+        <td>${esc(r.album  || '—')}</td>
+        <td>${r.year || '—'}</td>
+        <td>${esc(r.genre  || '—')}</td>
+        <td class="grade-cell" data-grade="${gradeFirst}">${r.grade || '—'}</td>
+        <td>${boolCell(r.full_listen)}</td>
+        <td>${boolCell(r.relistenable)}</td>
+        <td class="thoughts-cell">${thoughtsTd}</td>
+      </tr>`;
+    }).join('');
+
+    document.getElementById('tableWrap').innerHTML = `
+      <table>
+        <thead><tr>${thead}</tr></thead>
+        <tbody>${tbody}</tbody>
+      </table>`;
+  }
+
+  function esc(str) {
+    return String(str)
+      .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+
+  function setSort(col) {
+    if (sortCol === col) sortDir = sortDir === 'asc' ? 'desc' : 'asc';
+    else { sortCol = col; sortDir = 'asc'; }
+    renderTable();
+  }
+
+  function clearFilters() {
+    document.getElementById('searchInput').value = '';
+    document.getElementById('yearFilter').value = '';
+    document.getElementById('gradeFilter').value = '';
+    renderTable();
+  }
+
+  document.getElementById('searchInput').addEventListener('input', renderTable);
+  document.getElementById('yearFilter').addEventListener('input', renderTable);
+  document.getElementById('gradeFilter').addEventListener('change', renderTable);
+</script>
+</body>
+</html>
