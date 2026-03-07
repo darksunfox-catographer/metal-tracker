@@ -33,10 +33,9 @@
       min-height: 100vh;
     }
 
-    /* ── HEADER ── */
     header {
       border-bottom: 1px solid var(--border);
-      padding: 2.5rem 1.5rem 2rem;
+      padding: 2.5rem 2rem 2rem;
       text-align: center;
       background: linear-gradient(180deg, #1c0000 0%, var(--bg) 100%);
       position: relative;
@@ -65,8 +64,62 @@
       text-transform: uppercase;
       margin-top: 0.6rem;
     }
+    .logout-btn {
+      position: absolute;
+      right: 1.25rem;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 0.62rem;
+      letter-spacing: 2px;
+      padding: 0.4rem 0.85rem;
+      cursor: pointer;
+      transition: all 0.15s;
+      border-radius: 2px;
+    }
+    .logout-btn:hover { border-color: var(--accent); color: var(--accent2); }
 
-    /* ── NAV ── */
+    /* LOGIN */
+    #login-screen {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 60vh;
+      padding: 2rem;
+    }
+    .login-box {
+      width: 100%;
+      max-width: 380px;
+      border: 1px solid var(--border);
+      padding: 2.5rem;
+      background: var(--surface);
+      border-radius: 3px;
+    }
+    .login-box h2 {
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      letter-spacing: 5px;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 2rem;
+      text-align: center;
+    }
+    .login-box .field { margin-bottom: 1.2rem; }
+    .login-error {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      color: var(--accent2);
+      margin-top: 1rem;
+      text-align: center;
+      min-height: 1.2rem;
+    }
+    #main-ui { display: none; }
+
+    /* NAV */
     nav {
       display: flex;
       justify-content: center;
@@ -92,16 +145,11 @@
     .nav-btn:hover { color: var(--text); }
     .nav-btn.active { color: var(--accent2); border-bottom-color: var(--accent); }
 
-    /* ── VIEWS ── */
     .view { display: none; padding: 2rem 1.5rem; max-width: 920px; margin: 0 auto; }
     .view.active { display: block; }
 
-    /* ── FORM ── */
-    .form-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 1.4rem;
-    }
+    /* FORM */
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.4rem; }
     .field { display: flex; flex-direction: column; gap: 0.5rem; }
     .field.full { grid-column: 1 / -1; }
 
@@ -113,10 +161,8 @@
       color: var(--accent);
     }
 
-    input[type="text"],
-    input[type="number"],
-    textarea,
-    select {
+    input[type="text"], input[type="number"], input[type="email"],
+    input[type="password"], textarea, select {
       background: var(--surface);
       border: 1px solid var(--border);
       color: var(--text);
@@ -149,17 +195,11 @@
       border-radius: 2px;
     }
     .pill-group input[type="radio"]:checked + label {
-      color: #fff;
-      border-color: var(--accent);
-      background: rgba(178,34,34,0.2);
+      color: #fff; border-color: var(--accent); background: rgba(178,34,34,0.2);
     }
     .pill-group label:hover { border-color: var(--muted); color: var(--text); }
 
-    .grade-group {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(54px, 1fr));
-      gap: 0.4rem;
-    }
+    .grade-group { display: grid; grid-template-columns: repeat(auto-fill, minmax(54px, 1fr)); gap: 0.4rem; }
     .grade-group input[type="radio"] { display: none; }
     .grade-group label {
       font-family: var(--mono);
@@ -174,127 +214,69 @@
       border-radius: 2px;
     }
     .grade-group input[type="radio"]:checked + label {
-      color: #fff;
-      border-color: var(--accent);
-      background: rgba(178,34,34,0.25);
-      box-shadow: 0 0 10px rgba(178,34,34,0.3);
+      color: #fff; border-color: var(--accent);
+      background: rgba(178,34,34,0.25); box-shadow: 0 0 10px rgba(178,34,34,0.3);
     }
     .grade-group label:hover { border-color: var(--muted); color: var(--text); }
 
     .submit-btn {
-      margin-top: 2rem;
-      width: 100%;
-      background: var(--accent);
-      border: none;
-      color: #fff;
-      font-family: var(--mono);
-      font-size: 0.75rem;
-      letter-spacing: 5px;
-      text-transform: uppercase;
-      padding: 1rem;
-      cursor: pointer;
-      transition: background 0.2s, box-shadow 0.2s;
-      border-radius: 2px;
+      margin-top: 2rem; width: 100%;
+      background: var(--accent); border: none; color: #fff;
+      font-family: var(--mono); font-size: 0.75rem; letter-spacing: 5px;
+      text-transform: uppercase; padding: 1rem; cursor: pointer;
+      transition: background 0.2s, box-shadow 0.2s; border-radius: 2px;
     }
-    .submit-btn:hover {
-      background: var(--accent2);
-      box-shadow: 0 0 30px rgba(178,34,34,0.5);
-    }
+    .submit-btn:hover { background: var(--accent2); box-shadow: 0 0 30px rgba(178,34,34,0.5); }
     .submit-btn:disabled { opacity: 0.4; cursor: not-allowed; }
 
     .toast {
-      margin-top: 1rem;
-      padding: 0.85rem 1rem;
-      font-family: var(--mono);
-      font-size: 0.75rem;
-      letter-spacing: 2px;
-      display: none;
-      border-radius: 2px;
+      margin-top: 1rem; padding: 0.85rem 1rem;
+      font-family: var(--mono); font-size: 0.75rem; letter-spacing: 2px;
+      display: none; border-radius: 2px;
     }
     .toast.success { border: 1px solid #2a5a2a; background: #0a1a0a; color: #6c6; }
     .toast.error   { border: 1px solid var(--accent); background: #1a0000; color: var(--accent2); }
 
-    /* ── LIBRARY CONTROLS ── */
+    /* LIBRARY */
     .library-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 0.75rem;
-      margin-bottom: 1rem;
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1rem;
     }
     .library-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; }
-
     .action-btn {
-      background: none;
-      border: 1px solid var(--border);
-      color: var(--text-dim);
-      font-family: var(--mono);
-      font-size: 0.65rem;
-      letter-spacing: 2px;
-      text-transform: uppercase;
-      padding: 0.5rem 0.9rem;
-      cursor: pointer;
-      transition: all 0.15s;
-      border-radius: 2px;
-      white-space: nowrap;
+      background: none; border: 1px solid var(--border); color: var(--text-dim);
+      font-family: var(--mono); font-size: 0.65rem; letter-spacing: 2px;
+      text-transform: uppercase; padding: 0.5rem 0.9rem; cursor: pointer;
+      transition: all 0.15s; border-radius: 2px; white-space: nowrap;
     }
     .action-btn:hover { border-color: var(--accent); color: var(--accent2); }
-    .action-btn.primary { border-color: var(--accent); color: var(--accent2); }
-    .action-btn.danger  { border-color: #5a1a1a; color: #cc4444; }
-    .action-btn.danger:hover { border-color: var(--accent2); color: var(--accent2); }
 
     .library-filters {
-      display: grid;
-      grid-template-columns: 1fr 1fr 1fr auto;
-      gap: 0.6rem;
-      margin-bottom: 1rem;
+      display: grid; grid-template-columns: 1fr 1fr 1fr auto;
+      gap: 0.6rem; margin-bottom: 1rem;
     }
-    .library-filters input,
-    .library-filters select {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      color: var(--text);
-      font-family: var(--mono);
-      font-size: 0.82rem;
-      padding: 0.6rem 0.85rem;
-      outline: none;
-      width: 100%;
-      border-radius: 2px;
+    .library-filters input, .library-filters select {
+      background: var(--surface); border: 1px solid var(--border);
+      color: var(--text); font-family: var(--mono); font-size: 0.82rem;
+      padding: 0.6rem 0.85rem; outline: none; width: 100%; border-radius: 2px;
     }
-    .library-filters input:focus,
-    .library-filters select:focus { border-color: var(--accent); }
+    .library-filters input:focus, .library-filters select:focus { border-color: var(--accent); }
 
     .count-line {
-      font-family: var(--mono);
-      font-size: 0.65rem;
-      letter-spacing: 3px;
-      color: var(--muted);
-      margin-bottom: 1rem;
-      text-transform: uppercase;
+      font-family: var(--mono); font-size: 0.65rem; letter-spacing: 3px;
+      color: var(--muted); text-transform: uppercase;
     }
     .count-line span { color: var(--accent2); }
 
-    /* ── TABLE ── */
+    /* TABLE */
     .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
-
     table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
     thead tr { border-bottom: 1px solid var(--accent); }
     th {
-      font-family: var(--mono);
-      font-size: 0.6rem;
-      letter-spacing: 3px;
-      text-transform: uppercase;
-      color: var(--accent);
-      padding: 0.65rem 0.75rem;
-      text-align: left;
-      font-weight: 400;
-      cursor: pointer;
-      user-select: none;
-      white-space: nowrap;
-      background: var(--bg);
-      position: sticky;
-      top: 0;
+      font-family: var(--mono); font-size: 0.6rem; letter-spacing: 3px;
+      text-transform: uppercase; color: var(--accent); padding: 0.65rem 0.75rem;
+      text-align: left; font-weight: 400; cursor: pointer; user-select: none;
+      white-space: nowrap; background: var(--bg);
     }
     th:hover { color: var(--accent2); }
     th .sort-arrow { opacity: 0.3; margin-left: 4px; }
@@ -302,294 +284,151 @@
     th.no-sort { cursor: default; }
     th.no-sort:hover { color: var(--accent); }
 
-    tbody tr {
-      border-bottom: 1px solid var(--border);
-      transition: background 0.12s;
-    }
+    tbody tr { border-bottom: 1px solid var(--border); transition: background 0.12s; }
     tbody tr:hover { background: var(--surface2); }
     td {
-      padding: 0.75rem 0.75rem;
-      font-family: var(--mono);
-      color: var(--text);
-      vertical-align: middle;
-      font-size: 0.84rem;
+      padding: 0.75rem 0.75rem; font-family: var(--mono);
+      color: var(--text); vertical-align: middle; font-size: 0.84rem;
     }
     td.artist-cell { font-weight: 600; color: #fff; }
     td.album-cell  { color: var(--text-dim); }
-
-    td.grade-cell { font-weight: 700; font-size: 0.95rem; text-align: center; }
+    td.grade-cell  { font-weight: 700; font-size: 0.95rem; text-align: center; }
     td.grade-cell[data-grade="A"] { color: #6aaa6a; }
     td.grade-cell[data-grade="B"] { color: #8aaa4a; }
     td.grade-cell[data-grade="C"] { color: #aaaa3a; }
     td.grade-cell[data-grade="D"] { color: #dd8822; }
     td.grade-cell[data-grade="F"] { color: #cc3333; }
-
     .bool-yes { color: var(--green); }
     .bool-no  { color: var(--muted); }
-
     .thoughts-short {
-      max-width: 180px;
-      overflow: hidden;
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-      color: var(--text-dim);
-      font-size: 0.75rem;
-      line-height: 1.5;
+      max-width: 180px; overflow: hidden;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+      color: var(--text-dim); font-size: 0.75rem; line-height: 1.5;
     }
-
     .row-actions { display: flex; gap: 0.35rem; }
     .row-btn {
-      background: none;
-      border: 1px solid var(--border);
-      color: var(--muted);
-      font-family: var(--mono);
-      font-size: 0.6rem;
-      letter-spacing: 1px;
-      padding: 0.25rem 0.5rem;
-      cursor: pointer;
-      transition: all 0.15s;
-      border-radius: 2px;
-      white-space: nowrap;
+      background: none; border: 1px solid var(--border); color: var(--muted);
+      font-family: var(--mono); font-size: 0.6rem; letter-spacing: 1px;
+      padding: 0.25rem 0.5rem; cursor: pointer; transition: all 0.15s; border-radius: 2px;
     }
-    .row-btn.edit:hover  { border-color: #4477cc; color: #6699ee; }
-    .row-btn.del:hover   { border-color: var(--accent); color: var(--accent2); }
+    .row-btn.edit:hover { border-color: #4477cc; color: #6699ee; }
+    .row-btn.del:hover  { border-color: var(--accent); color: var(--accent2); }
 
     .loading {
-      font-family: var(--mono);
-      font-size: 0.75rem;
-      letter-spacing: 3px;
-      color: var(--muted);
-      text-align: center;
-      padding: 3rem;
-      text-transform: uppercase;
+      font-family: var(--mono); font-size: 0.75rem; letter-spacing: 3px;
+      color: var(--muted); text-align: center; padding: 3rem; text-transform: uppercase;
     }
 
-    /* ── MODAL ── */
+    /* MODALS */
     .modal-overlay {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(0,0,0,0.85);
-      z-index: 100;
-      overflow-y: auto;
-      padding: 2rem 1rem;
+      display: none; position: fixed; inset: 0;
+      background: rgba(0,0,0,0.85); z-index: 100;
+      overflow-y: auto; padding: 2rem 1rem;
     }
     .modal-overlay.open { display: flex; align-items: flex-start; justify-content: center; }
     .modal {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      width: 100%;
-      max-width: 680px;
-      padding: 2rem;
-      position: relative;
-      border-radius: 3px;
+      background: var(--surface); border: 1px solid var(--border);
+      width: 100%; max-width: 680px; padding: 2rem;
+      position: relative; border-radius: 3px;
     }
     .modal-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 1.75rem;
+      display: flex; justify-content: space-between;
+      align-items: center; margin-bottom: 1.75rem;
     }
     .modal-title {
-      font-family: var(--mono);
-      font-size: 0.7rem;
-      letter-spacing: 4px;
-      text-transform: uppercase;
-      color: var(--accent);
+      font-family: var(--mono); font-size: 0.7rem;
+      letter-spacing: 4px; text-transform: uppercase; color: var(--accent);
     }
     .modal-close {
-      background: none;
-      border: none;
-      color: var(--muted);
-      font-size: 1.3rem;
-      cursor: pointer;
-      padding: 0 0.2rem;
-      line-height: 1;
-      transition: color 0.15s;
+      background: none; border: none; color: var(--muted);
+      font-size: 1.3rem; cursor: pointer; padding: 0 0.2rem;
+      line-height: 1; transition: color 0.15s;
     }
     .modal-close:hover { color: var(--text); }
-
-    .modal-actions {
-      display: flex;
-      gap: 0.75rem;
-      margin-top: 1.5rem;
-    }
+    .modal-actions { display: flex; gap: 0.75rem; margin-top: 1.5rem; }
     .modal-save {
-      flex: 1;
-      background: var(--accent);
-      border: none;
-      color: #fff;
-      font-family: var(--mono);
-      font-size: 0.7rem;
-      letter-spacing: 4px;
-      text-transform: uppercase;
-      padding: 0.85rem;
-      cursor: pointer;
-      transition: background 0.2s;
-      border-radius: 2px;
+      flex: 1; background: var(--accent); border: none; color: #fff;
+      font-family: var(--mono); font-size: 0.7rem; letter-spacing: 4px;
+      text-transform: uppercase; padding: 0.85rem; cursor: pointer;
+      transition: background 0.2s; border-radius: 2px;
     }
     .modal-save:hover { background: var(--accent2); }
     .modal-save:disabled { opacity: 0.4; cursor: not-allowed; }
     .modal-cancel {
-      background: none;
-      border: 1px solid var(--border);
-      color: var(--muted);
-      font-family: var(--mono);
-      font-size: 0.7rem;
-      letter-spacing: 4px;
-      text-transform: uppercase;
-      padding: 0.85rem 1.5rem;
-      cursor: pointer;
-      transition: all 0.15s;
-      border-radius: 2px;
+      background: none; border: 1px solid var(--border); color: var(--muted);
+      font-family: var(--mono); font-size: 0.7rem; letter-spacing: 4px;
+      text-transform: uppercase; padding: 0.85rem 1.5rem; cursor: pointer;
+      transition: all 0.15s; border-radius: 2px;
     }
     .modal-cancel:hover { border-color: var(--muted); color: var(--text); }
 
-    /* ── IMPORT MODAL ── */
+    /* IMPORT */
     .import-area {
-      border: 1px dashed var(--border);
-      background: var(--bg);
-      padding: 2rem;
-      text-align: center;
-      cursor: pointer;
-      transition: border-color 0.2s;
-      border-radius: 2px;
-      margin-bottom: 1rem;
+      border: 1px dashed var(--border); background: var(--bg);
+      padding: 2rem; text-align: center; cursor: pointer;
+      transition: border-color 0.2s; border-radius: 2px; margin-bottom: 1rem;
     }
     .import-area:hover, .import-area.drag { border-color: var(--accent); }
-    .import-area p {
-      font-family: var(--mono);
-      font-size: 0.75rem;
-      letter-spacing: 2px;
-      color: var(--muted);
-      text-transform: uppercase;
-    }
+    .import-area p { font-family: var(--mono); font-size: 0.75rem; letter-spacing: 2px; color: var(--muted); text-transform: uppercase; }
     .import-area p span { color: var(--accent2); }
     .import-area input[type="file"] { display: none; }
-
     .import-preview {
-      font-family: var(--mono);
-      font-size: 0.72rem;
-      color: var(--text-dim);
-      background: var(--bg);
-      border: 1px solid var(--border);
-      padding: 0.75rem;
-      margin-bottom: 1rem;
-      line-height: 1.7;
-      border-radius: 2px;
-      display: none;
+      font-family: var(--mono); font-size: 0.72rem; color: var(--text-dim);
+      background: var(--bg); border: 1px solid var(--border); padding: 0.75rem;
+      margin-bottom: 1rem; line-height: 1.7; border-radius: 2px; display: none; white-space: pre-wrap;
     }
     .import-note {
-      font-family: var(--mono);
-      font-size: 0.65rem;
-      letter-spacing: 1px;
-      color: var(--muted);
-      line-height: 1.8;
-      margin-bottom: 1rem;
+      font-family: var(--mono); font-size: 0.65rem; letter-spacing: 1px;
+      color: var(--muted); line-height: 1.8; margin-bottom: 1rem;
     }
     .import-note strong { color: var(--text-dim); }
 
-    /* ── CONFIRM MODAL ── */
-    .confirm-msg {
-      font-family: var(--mono);
-      font-size: 0.8rem;
-      color: var(--text);
-      line-height: 1.8;
-      margin-bottom: 1.5rem;
-    }
+    /* CONFIRM */
+    .confirm-msg { font-family: var(--mono); font-size: 0.8rem; color: var(--text); line-height: 1.8; margin-bottom: 1.5rem; }
     .confirm-msg strong { color: var(--accent2); }
 
-    /* ── MOBILE CARD VIEW ── */
+    /* MOBILE CARDS */
     .card-list { display: none; }
     .album-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
+      background: var(--surface); border: 1px solid var(--border);
       border-left: 3px solid var(--accent);
-      padding: 1rem 1.1rem;
-      margin-bottom: 0.75rem;
-      border-radius: 0 2px 2px 0;
+      padding: 1rem 1.1rem; margin-bottom: 0.75rem; border-radius: 0 2px 2px 0;
     }
-    .card-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 0.5rem;
-      margin-bottom: 0.5rem;
-    }
-    .card-artist {
-      font-family: var(--body);
-      font-size: 1rem;
-      font-weight: 600;
-      color: #fff;
-    }
-    .card-album {
-      font-family: var(--mono);
-      font-size: 0.78rem;
-      color: var(--text-dim);
-      margin-top: 0.15rem;
-    }
-    .card-grade {
-      font-family: var(--mono);
-      font-weight: 700;
-      font-size: 1.1rem;
-      flex-shrink: 0;
-    }
+    .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.5rem; margin-bottom: 0.5rem; }
+    .card-artist { font-family: var(--body); font-size: 1rem; font-weight: 600; color: #fff; }
+    .card-album  { font-family: var(--mono); font-size: 0.78rem; color: var(--text-dim); margin-top: 0.15rem; }
+    .card-grade  { font-family: var(--mono); font-weight: 700; font-size: 1.1rem; flex-shrink: 0; }
     .card-grade[data-grade="A"] { color: #6aaa6a; }
     .card-grade[data-grade="B"] { color: #8aaa4a; }
     .card-grade[data-grade="C"] { color: #aaaa3a; }
     .card-grade[data-grade="D"] { color: #dd8822; }
     .card-grade[data-grade="F"] { color: #cc3333; }
-
-    .card-meta {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.4rem 1rem;
-      margin-bottom: 0.5rem;
-    }
-    .card-meta-item {
-      font-family: var(--mono);
-      font-size: 0.68rem;
-      color: var(--muted);
-    }
+    .card-meta { display: flex; flex-wrap: wrap; gap: 0.4rem 1rem; margin-bottom: 0.5rem; }
+    .card-meta-item { font-family: var(--mono); font-size: 0.68rem; color: var(--muted); }
     .card-meta-item span { color: var(--text-dim); }
     .card-thoughts {
-      font-family: var(--mono);
-      font-size: 0.73rem;
-      color: var(--text-dim);
-      line-height: 1.6;
-      margin-top: 0.5rem;
-      overflow: hidden;
-      display: -webkit-box;
-      -webkit-line-clamp: 3;
-      -webkit-box-orient: vertical;
+      font-family: var(--mono); font-size: 0.73rem; color: var(--text-dim);
+      line-height: 1.6; margin-top: 0.5rem; overflow: hidden;
+      display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical;
     }
     .card-footer {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-top: 0.75rem;
-      padding-top: 0.6rem;
-      border-top: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center;
+      margin-top: 0.75rem; padding-top: 0.6rem; border-top: 1px solid var(--border);
     }
-    .card-date {
-      font-family: var(--mono);
-      font-size: 0.62rem;
-      color: var(--muted);
-      letter-spacing: 1px;
-    }
+    .card-date { font-family: var(--mono); font-size: 0.62rem; color: var(--muted); letter-spacing: 1px; }
 
-    /* ── RESPONSIVE ── */
+    /* RESPONSIVE */
     @media (max-width: 680px) {
       .view { padding: 1.25rem 1rem; }
       .form-grid { grid-template-columns: 1fr; }
       .field.full { grid-column: 1; }
       .library-filters { grid-template-columns: 1fr 1fr; }
-      .library-filters .filter-year { display: none; }
+      .filter-year { display: none; }
       .table-wrap-desktop { display: none; }
       .card-list { display: block; }
       .library-top { flex-direction: column; align-items: stretch; }
       .library-actions { justify-content: flex-end; }
+      .logout-btn { font-size: 0.55rem; padding: 0.35rem 0.6rem; right: 0.75rem; }
     }
     @media (min-width: 681px) {
       .table-wrap-desktop { display: block; }
@@ -597,7 +436,6 @@
     }
     @media (max-width: 480px) {
       .library-filters { grid-template-columns: 1fr; }
-      .library-actions { gap: 0.4rem; }
       .action-btn { font-size: 0.6rem; padding: 0.45rem 0.7rem; }
     }
   </style>
@@ -607,156 +445,123 @@
 <header>
   <h1>Metal Tracker</h1>
   <p class="subtitle">2026 &mdash; Album Log</p>
+  <button class="logout-btn" id="logoutBtn" onclick="logout()" style="display:none">Sign Out</button>
 </header>
 
-<nav>
-  <button class="nav-btn active" onclick="showView('log', this)">Log Album</button>
-  <button class="nav-btn" onclick="showView('library', this)">Library</button>
-</nav>
-
-<!-- ── LOG FORM ── -->
-<div id="view-log" class="view active">
-  <form id="albumForm">
-    <div class="form-grid">
-
-      <div class="field">
-        <label for="artist">Artist *</label>
-        <input type="text" id="artist" required placeholder="e.g. Darkthrone"/>
-      </div>
-
-      <div class="field">
-        <label for="album">Album *</label>
-        <input type="text" id="album" required placeholder="e.g. Transilvanian Hunger"/>
-      </div>
-
-      <div class="field">
-        <label for="year">Year *</label>
-        <input type="number" id="year" required placeholder="1994" min="1900" max="2099"/>
-      </div>
-
-      <div class="field">
-        <label for="country">Country</label>
-        <input type="text" id="country" placeholder="e.g. Norway"/>
-      </div>
-
-      <div class="field full">
-        <label>Format</label>
-        <div class="pill-group">
-          <input type="radio" name="format" id="fmt-fl"     value="Full Length"/><label for="fmt-fl">Full Length</label>
-          <input type="radio" name="format" id="fmt-ep"     value="EP"/><label for="fmt-ep">EP</label>
-          <input type="radio" name="format" id="fmt-demo"   value="Demo"/><label for="fmt-demo">Demo</label>
-          <input type="radio" name="format" id="fmt-single" value="Single"/><label for="fmt-single">Single</label>
-          <input type="radio" name="format" id="fmt-live"   value="Concert"/><label for="fmt-live">Concert</label>
-        </div>
-      </div>
-
-      <div class="field full">
-        <label for="genre">Genre</label>
-        <input type="text" id="genre" placeholder="e.g. Black Metal, Death Metal"/>
-      </div>
-
-      <div class="field full">
-        <label for="standouts">Standout Tracks</label>
-        <input type="text" id="standouts" placeholder="Track 1, Track 2, Track 3"/>
-      </div>
-
-      <div class="field full">
-        <label for="thoughts">Thoughts</label>
-        <textarea id="thoughts" placeholder="Write your impressions..."></textarea>
-      </div>
-
-      <div class="field full">
-        <label>Grade</label>
-        <div class="grade-group">
-          <input type="radio" name="grade" id="g-a-hi" value="A>"/> <label for="g-a-hi">A&gt;</label>
-          <input type="radio" name="grade" id="g-a"    value="A"/>  <label for="g-a">A</label>
-          <input type="radio" name="grade" id="g-a-lo" value="<A"/> <label for="g-a-lo">&lt;A</label>
-          <input type="radio" name="grade" id="g-b-hi" value="B>"/> <label for="g-b-hi">B&gt;</label>
-          <input type="radio" name="grade" id="g-b"    value="B"/>  <label for="g-b">B</label>
-          <input type="radio" name="grade" id="g-b-lo" value="<B"/> <label for="g-b-lo">&lt;B</label>
-          <input type="radio" name="grade" id="g-c-hi" value="C>"/> <label for="g-c-hi">C&gt;</label>
-          <input type="radio" name="grade" id="g-c"    value="C"/>  <label for="g-c">C</label>
-          <input type="radio" name="grade" id="g-c-lo" value="<C"/> <label for="g-c-lo">&lt;C</label>
-          <input type="radio" name="grade" id="g-d-hi" value="D>"/> <label for="g-d-hi">D&gt;</label>
-          <input type="radio" name="grade" id="g-d"    value="D"/>  <label for="g-d">D</label>
-          <input type="radio" name="grade" id="g-d-lo" value="<D"/> <label for="g-d-lo">&lt;D</label>
-          <input type="radio" name="grade" id="g-f-hi" value="F>"/> <label for="g-f-hi">F&gt;</label>
-          <input type="radio" name="grade" id="g-f"    value="F"/>  <label for="g-f">F</label>
-        </div>
-      </div>
-
-      <div class="field">
-        <label>Full Listen?</label>
-        <div class="pill-group">
-          <input type="radio" name="full_listen" id="fl-yes" value="yes"/><label for="fl-yes">Yes</label>
-          <input type="radio" name="full_listen" id="fl-no"  value="no"/> <label for="fl-no">No</label>
-        </div>
-      </div>
-
-      <div class="field">
-        <label>Relistenable?</label>
-        <div class="pill-group">
-          <input type="radio" name="relistenable" id="rl-yes" value="yes"/><label for="rl-yes">Yes</label>
-          <input type="radio" name="relistenable" id="rl-no"  value="no"/> <label for="rl-no">No</label>
-        </div>
-      </div>
-
+<!-- LOGIN -->
+<div id="login-screen">
+  <div class="login-box">
+    <h2>Sign In</h2>
+    <div class="field">
+      <label for="loginEmail">Email</label>
+      <input type="email" id="loginEmail" placeholder="your@email.com"/>
     </div>
-
-    <button type="submit" class="submit-btn" id="submitBtn">— Log Album —</button>
-    <div class="toast" id="toast"></div>
-  </form>
+    <div class="field">
+      <label for="loginPassword">Password</label>
+      <input type="password" id="loginPassword" placeholder="••••••••"/>
+    </div>
+    <button class="submit-btn" id="loginBtn" onclick="login()">— Enter —</button>
+    <div class="login-error" id="loginError"></div>
+  </div>
 </div>
 
-<!-- ── LIBRARY ── -->
-<div id="view-library" class="view">
+<!-- MAIN UI -->
+<div id="main-ui">
+  <nav>
+    <button class="nav-btn active" id="nav-log" onclick="showView('log', this)">Log Album</button>
+    <button class="nav-btn" id="nav-library" onclick="showView('library', this)">Library</button>
+  </nav>
 
-  <div class="library-top">
-    <div class="count-line" id="countLine" style="margin-bottom:0"></div>
-    <div class="library-actions">
-      <button class="action-btn" onclick="openImport()">↑ Import</button>
-      <button class="action-btn" onclick="exportCSV()">↓ Export CSV</button>
+  <!-- LOG FORM -->
+  <div id="view-log" class="view active">
+    <form id="albumForm">
+      <div class="form-grid">
+        <div class="field"><label for="artist">Artist *</label><input type="text" id="artist" required placeholder="e.g. Darkthrone"/></div>
+        <div class="field"><label for="album">Album *</label><input type="text" id="album" required placeholder="e.g. Transilvanian Hunger"/></div>
+        <div class="field"><label for="year">Year *</label><input type="number" id="year" required placeholder="1994" min="1900" max="2099"/></div>
+        <div class="field"><label for="country">Country</label><input type="text" id="country" placeholder="e.g. Norway"/></div>
+        <div class="field full">
+          <label>Format</label>
+          <div class="pill-group">
+            <input type="radio" name="format" id="fmt-fl" value="Full Length"/><label for="fmt-fl">Full Length</label>
+            <input type="radio" name="format" id="fmt-ep" value="EP"/><label for="fmt-ep">EP</label>
+            <input type="radio" name="format" id="fmt-demo" value="Demo"/><label for="fmt-demo">Demo</label>
+            <input type="radio" name="format" id="fmt-single" value="Single"/><label for="fmt-single">Single</label>
+            <input type="radio" name="format" id="fmt-live" value="Concert"/><label for="fmt-live">Concert</label>
+          </div>
+        </div>
+        <div class="field full"><label for="genre">Genre</label><input type="text" id="genre" placeholder="e.g. Black Metal, Death Metal"/></div>
+        <div class="field full"><label for="standouts">Standout Tracks</label><input type="text" id="standouts" placeholder="Track 1, Track 2, Track 3"/></div>
+        <div class="field full"><label for="thoughts">Thoughts</label><textarea id="thoughts" placeholder="Write your impressions..."></textarea></div>
+        <div class="field full">
+          <label>Grade</label>
+          <div class="grade-group">
+            <input type="radio" name="grade" id="g-a-hi" value="A>"/><label for="g-a-hi">A&gt;</label>
+            <input type="radio" name="grade" id="g-a"    value="A"/> <label for="g-a">A</label>
+            <input type="radio" name="grade" id="g-a-lo" value="<A"/><label for="g-a-lo">&lt;A</label>
+            <input type="radio" name="grade" id="g-b-hi" value="B>"/><label for="g-b-hi">B&gt;</label>
+            <input type="radio" name="grade" id="g-b"    value="B"/> <label for="g-b">B</label>
+            <input type="radio" name="grade" id="g-b-lo" value="<B"/><label for="g-b-lo">&lt;B</label>
+            <input type="radio" name="grade" id="g-c-hi" value="C>"/><label for="g-c-hi">C&gt;</label>
+            <input type="radio" name="grade" id="g-c"    value="C"/> <label for="g-c">C</label>
+            <input type="radio" name="grade" id="g-c-lo" value="<C"/><label for="g-c-lo">&lt;C</label>
+            <input type="radio" name="grade" id="g-d-hi" value="D>"/><label for="g-d-hi">D&gt;</label>
+            <input type="radio" name="grade" id="g-d"    value="D"/> <label for="g-d">D</label>
+            <input type="radio" name="grade" id="g-d-lo" value="<D"/><label for="g-d-lo">&lt;D</label>
+            <input type="radio" name="grade" id="g-f-hi" value="F>"/><label for="g-f-hi">F&gt;</label>
+            <input type="radio" name="grade" id="g-f"    value="F"/> <label for="g-f">F</label>
+          </div>
+        </div>
+        <div class="field">
+          <label>Full Listen?</label>
+          <div class="pill-group">
+            <input type="radio" name="full_listen" id="fl-yes" value="yes"/><label for="fl-yes">Yes</label>
+            <input type="radio" name="full_listen" id="fl-no"  value="no"/><label for="fl-no">No</label>
+          </div>
+        </div>
+        <div class="field">
+          <label>Relistenable?</label>
+          <div class="pill-group">
+            <input type="radio" name="relistenable" id="rl-yes" value="yes"/><label for="rl-yes">Yes</label>
+            <input type="radio" name="relistenable" id="rl-no"  value="no"/><label for="rl-no">No</label>
+          </div>
+        </div>
+      </div>
+      <button type="submit" class="submit-btn" id="submitBtn">— Log Album —</button>
+      <div class="toast" id="toast"></div>
+    </form>
+  </div>
+
+  <!-- LIBRARY -->
+  <div id="view-library" class="view">
+    <div class="library-top">
+      <div class="count-line" id="countLine"></div>
+      <div class="library-actions">
+        <button class="action-btn" onclick="openImport()">↑ Import</button>
+        <button class="action-btn" onclick="exportCSV()">↓ Export CSV</button>
+      </div>
     </div>
-  </div>
-
-  <div class="library-filters">
-    <input type="text" id="searchInput" placeholder="Search artist, album, genre..."/>
-    <select id="gradeFilter">
-      <option value="">All Grades</option>
-      <option value="A>">A&gt;</option>
-      <option value="A">A</option>
-      <option value="<A">&lt;A</option>
-      <option value="B>">B&gt;</option>
-      <option value="B">B</option>
-      <option value="<B">&lt;B</option>
-      <option value="C>">C&gt;</option>
-      <option value="C">C</option>
-      <option value="<C">&lt;C</option>
-      <option value="D>">D&gt;</option>
-      <option value="D">D</option>
-      <option value="<D">&lt;D</option>
-      <option value="F>">F&gt;</option>
-      <option value="F">F</option>
-    </select>
-    <input type="number" id="yearFilter" placeholder="Filter year..." min="1900" max="2099" class="filter-year"/>
-    <button class="action-btn" onclick="clearFilters()">Clear</button>
-  </div>
-
-  <!-- Desktop table -->
-  <div class="table-wrap-desktop">
-    <div class="table-scroll" id="tableWrap">
-      <div class="loading">Loading records...</div>
+    <div class="library-filters">
+      <input type="text" id="searchInput" placeholder="Search artist, album, genre..."/>
+      <select id="gradeFilter">
+        <option value="">All Grades</option>
+        <option value="A>">A&gt;</option><option value="A">A</option><option value="<A">&lt;A</option>
+        <option value="B>">B&gt;</option><option value="B">B</option><option value="<B">&lt;B</option>
+        <option value="C>">C&gt;</option><option value="C">C</option><option value="<C">&lt;C</option>
+        <option value="D>">D&gt;</option><option value="D">D</option><option value="<D">&lt;D</option>
+        <option value="F>">F&gt;</option><option value="F">F</option>
+      </select>
+      <input type="number" id="yearFilter" placeholder="Filter year..." min="1900" max="2099" class="filter-year"/>
+      <button class="action-btn" onclick="clearFilters()">Clear</button>
     </div>
+    <div class="table-wrap-desktop">
+      <div class="table-scroll" id="tableWrap"><div class="loading">Loading records...</div></div>
+    </div>
+    <div class="card-list" id="cardList"><div class="loading">Loading records...</div></div>
   </div>
-
-  <!-- Mobile cards -->
-  <div class="card-list" id="cardList">
-    <div class="loading">Loading records...</div>
-  </div>
-
 </div>
 
-<!-- ── EDIT MODAL ── -->
+<!-- EDIT MODAL -->
 <div class="modal-overlay" id="editModal">
   <div class="modal">
     <div class="modal-header">
@@ -772,7 +577,7 @@
   </div>
 </div>
 
-<!-- ── CONFIRM DELETE MODAL ── -->
+<!-- CONFIRM DELETE -->
 <div class="modal-overlay" id="confirmModal">
   <div class="modal" style="max-width:440px">
     <div class="modal-header">
@@ -787,25 +592,23 @@
   </div>
 </div>
 
-<!-- ── IMPORT MODAL ── -->
+<!-- IMPORT MODAL -->
 <div class="modal-overlay" id="importModal">
   <div class="modal" style="max-width:580px">
     <div class="modal-header">
       <span class="modal-title">Import Data</span>
       <button class="modal-close" onclick="closeModal('importModal')">&times;</button>
     </div>
-
     <div class="import-note">
       <strong>Accepted formats:</strong> CSV or JSON.<br>
       <strong>CSV columns (in order):</strong> artist, album, year, country, format, genre, standouts, thoughts, grade, full_listen, relistenable<br>
       <strong>JSON:</strong> array of objects with the same field names.<br>
       Existing records are not affected — only new rows will be inserted.
     </div>
-
     <div class="import-area" id="importDropZone" onclick="document.getElementById('importFileInput').click()">
       <input type="file" id="importFileInput" accept=".csv,.json" onchange="handleImportFile(this.files[0])"/>
       <p>Drop file here or <span>click to browse</span></p>
-      <p style="margin-top:0.4rem; font-size:0.62rem; letter-spacing:1px">CSV or JSON</p>
+      <p style="margin-top:0.4rem;font-size:0.62rem;letter-spacing:1px">CSV or JSON</p>
     </div>
     <div class="import-preview" id="importPreview"></div>
     <div class="modal-actions">
@@ -823,13 +626,42 @@
     'sb_publishable_X0Z5drfiybCphtkL6mEHqg_m3WzUipA'
   );
 
-  let allRecords = [];
-  let sortCol = 'added_at';
-  let sortDir = 'desc';
-  let editingId = null;
-  let importParsed = [];
+  let allRecords = [], sortCol = 'added_at', sortDir = 'desc';
+  let editingId = null, importParsed = [];
 
-  // ── VIEW SWITCHING ──────────────────────────────────────────────
+  // ── AUTH ──
+  async function init() {
+    const { data: { session } } = await db.auth.getSession();
+    if (session) showApp();
+  }
+  async function login() {
+    const email = document.getElementById('loginEmail').value.trim();
+    const password = document.getElementById('loginPassword').value;
+    const errEl = document.getElementById('loginError');
+    const btn = document.getElementById('loginBtn');
+    btn.disabled = true; btn.textContent = '— Signing In... —'; errEl.textContent = '';
+    const { error } = await db.auth.signInWithPassword({ email, password });
+    if (error) {
+      errEl.textContent = 'Invalid email or password.';
+      btn.disabled = false; btn.textContent = '— Enter —';
+    } else { showApp(); }
+  }
+  async function logout() {
+    await db.auth.signOut();
+    document.getElementById('main-ui').style.display = 'none';
+    document.getElementById('login-screen').style.display = 'flex';
+    document.getElementById('logoutBtn').style.display = 'none';
+    document.getElementById('loginEmail').value = '';
+    document.getElementById('loginPassword').value = '';
+  }
+  function showApp() {
+    document.getElementById('login-screen').style.display = 'none';
+    document.getElementById('main-ui').style.display = 'block';
+    document.getElementById('logoutBtn').style.display = 'block';
+  }
+  document.getElementById('loginPassword').addEventListener('keydown', e => { if (e.key === 'Enter') login(); });
+
+  // ── NAV ──
   function showView(name, btn) {
     document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
     document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
@@ -838,48 +670,37 @@
     if (name === 'library') loadLibrary();
   }
 
-  // ── LOG FORM SUBMIT ─────────────────────────────────────────────
+  // ── LOG FORM ──
   document.getElementById('albumForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const btn = document.getElementById('submitBtn');
-    btn.disabled = true;
-    btn.textContent = '— Logging... —';
-    const { error } = await db.from('albums').insert(buildPayload());
-    const toast = document.getElementById('toast');
-    if (error) {
-      showToast('toast', 'Error: ' + error.message, 'error');
-    } else {
-      showToast('toast', 'Album logged successfully', 'success');
-      e.target.reset();
-    }
-    btn.disabled = false;
-    btn.textContent = '— Log Album —';
+    btn.disabled = true; btn.textContent = '— Logging... —';
+    const standoutsRaw = document.getElementById('standouts').value;
+    const standoutsArr = standoutsRaw ? standoutsRaw.split(',').map(s=>s.trim()).filter(Boolean) : null;
+    const formatEl = document.querySelector('input[name="format"]:checked');
+    const gradeEl  = document.querySelector('input[name="grade"]:checked');
+    const flEl     = document.querySelector('input[name="full_listen"]:checked');
+    const rlEl     = document.querySelector('input[name="relistenable"]:checked');
+    const payload = {
+      artist: document.getElementById('artist').value.trim(),
+      album:  document.getElementById('album').value.trim(),
+      year:   parseInt(document.getElementById('year').value) || null,
+      country: document.getElementById('country').value.trim() || null,
+      format: formatEl ? formatEl.value : null,
+      genre:  document.getElementById('genre').value.trim() || null,
+      standouts: standoutsArr,
+      thoughts: document.getElementById('thoughts').value.trim() || null,
+      grade: gradeEl ? gradeEl.value : null,
+      full_listen:  flEl ? flEl.value === 'yes' : null,
+      relistenable: rlEl ? rlEl.value === 'yes' : null,
+    };
+    const { error } = await db.from('albums').insert(payload);
+    if (error) showToast('toast', 'Error: ' + error.message, 'error');
+    else { showToast('toast', 'Album logged successfully', 'success'); e.target.reset(); }
+    btn.disabled = false; btn.textContent = '— Log Album —';
   });
 
-  function buildPayload(prefix='') {
-    const v = id => document.getElementById(prefix + id);
-    const r = name => {
-      const el = document.querySelector(`input[name="${prefix || ''}${name}"]:checked`);
-      return el ? el.value : null;
-    };
-    const raw = prefix ? v('standouts').value : document.getElementById('standouts').value;
-    const standoutsArr = raw ? raw.split(',').map(s=>s.trim()).filter(Boolean) : null;
-    return {
-      artist:       v('artist').value.trim(),
-      album:        v('album').value.trim(),
-      year:         parseInt(v('year').value) || null,
-      country:      v('country').value.trim() || null,
-      format:       r('format'),
-      genre:        v('genre').value.trim() || null,
-      standouts:    standoutsArr,
-      thoughts:     v('thoughts').value.trim() || null,
-      grade:        r('grade'),
-      full_listen:  r('full_listen') ? r('full_listen') === 'yes' : null,
-      relistenable: r('relistenable') ? r('relistenable') === 'yes' : null,
-    };
-  }
-
-  // ── LOAD LIBRARY ────────────────────────────────────────────────
+  // ── LIBRARY ──
   async function loadLibrary() {
     document.getElementById('tableWrap').innerHTML = '<div class="loading">Loading records...</div>';
     document.getElementById('cardList').innerHTML  = '<div class="loading">Loading records...</div>';
@@ -898,117 +719,77 @@
     const search = document.getElementById('searchInput').value.toLowerCase();
     const grade  = document.getElementById('gradeFilter').value;
     const year   = document.getElementById('yearFilter').value;
-
     let filtered = allRecords.filter(r => {
-      const matchSearch = !search || [r.artist, r.album, r.genre, r.country, r.thoughts, r.grade]
+      const matchSearch = !search || [r.artist,r.album,r.genre,r.country,r.thoughts,r.grade]
         .some(f => f && String(f).toLowerCase().includes(search));
-      const matchGrade = !grade || r.grade === grade;
-      const matchYear  = !year  || String(r.year) === year;
-      return matchSearch && matchGrade && matchYear;
+      return matchSearch && (!grade || r.grade===grade) && (!year || String(r.year)===year);
     });
-
-    filtered.sort((a, b) => {
-      let av = a[sortCol] ?? '', bv = b[sortCol] ?? '';
-      if (typeof av === 'string') av = av.toLowerCase();
-      if (typeof bv === 'string') bv = bv.toLowerCase();
-      if (av < bv) return sortDir === 'asc' ? -1 : 1;
-      if (av > bv) return sortDir === 'asc' ?  1 : -1;
+    filtered.sort((a,b) => {
+      let av = a[sortCol]??'', bv = b[sortCol]??'';
+      if (typeof av==='string') av=av.toLowerCase();
+      if (typeof bv==='string') bv=bv.toLowerCase();
+      if (av<bv) return sortDir==='asc'?-1:1;
+      if (av>bv) return sortDir==='asc'?1:-1;
       return 0;
     });
-
     document.getElementById('countLine').innerHTML =
       `<span>${filtered.length}</span> of <span>${allRecords.length}</span> records`;
-
     renderTable(filtered);
     renderCards(filtered);
   }
 
-  // ── DESKTOP TABLE ────────────────────────────────────────────────
   function renderTable(filtered) {
-    if (!filtered.length) {
-      document.getElementById('tableWrap').innerHTML = '<div class="loading">No records found.</div>';
-      return;
-    }
+    if (!filtered.length) { document.getElementById('tableWrap').innerHTML='<div class="loading">No records found.</div>'; return; }
     const cols = [
-      { key: 'added_at',     label: 'Date' },
-      { key: 'artist',       label: 'Artist' },
-      { key: 'album',        label: 'Album' },
-      { key: 'year',         label: 'Year' },
-      { key: 'genre',        label: 'Genre' },
-      { key: 'grade',        label: 'Grade' },
-      { key: 'full_listen',  label: 'Full' },
-      { key: 'relistenable', label: 'Re-listen' },
-      { key: 'thoughts',     label: 'Thoughts' },
-      { key: '_actions',     label: '' },
+      {key:'added_at',label:'Date'},{key:'artist',label:'Artist'},{key:'album',label:'Album'},
+      {key:'year',label:'Year'},{key:'genre',label:'Genre'},{key:'grade',label:'Grade'},
+      {key:'full_listen',label:'Full'},{key:'relistenable',label:'Re-listen'},
+      {key:'thoughts',label:'Thoughts'},{key:'_actions',label:''},
     ];
     const thead = cols.map(c => {
-      if (c.key === '_actions') return `<th class="no-sort"></th>`;
-      const isSorted = sortCol === c.key;
-      const arrow = sortDir === 'asc' ? '↑' : '↓';
-      return `<th class="${isSorted?'sorted':''}" onclick="setSort('${c.key}')">
-        ${c.label}<span class="sort-arrow">${isSorted?arrow:'↕'}</span></th>`;
+      if (c.key==='_actions') return `<th class="no-sort"></th>`;
+      const isSorted = sortCol===c.key, arrow=sortDir==='asc'?'↑':'↓';
+      return `<th class="${isSorted?'sorted':''}" onclick="setSort('${c.key}')">${c.label}<span class="sort-arrow">${isSorted?arrow:'↕'}</span></th>`;
     }).join('');
-
     const tbody = filtered.map(r => {
-      const date = r.added_at
-        ? new Date(r.added_at).toLocaleDateString('en-US',{month:'short',day:'numeric'})
-        : '—';
-      const gradeFirst = r.grade ? r.grade.replace(/[^A-Za-z]/g,'').toUpperCase() : '';
-      const boolCell = val =>
-        val === true  ? '<span class="bool-yes">✓</span>' :
-        val === false ? '<span class="bool-no">–</span>'  : '—';
-      const thoughtsTd = r.thoughts
-        ? `<div class="thoughts-short">${esc(r.thoughts)}</div>` : '—';
+      const date = r.added_at ? new Date(r.added_at).toLocaleDateString('en-US',{month:'short',day:'numeric'}) : '—';
+      const gf = r.grade ? r.grade.replace(/[^A-Za-z]/g,'').toUpperCase() : '';
+      const bool = v => v===true?'<span class="bool-yes">✓</span>':v===false?'<span class="bool-no">–</span>':'—';
       return `<tr>
-        <td>${date}</td>
-        <td class="artist-cell">${esc(r.artist||'—')}</td>
-        <td class="album-cell">${esc(r.album||'—')}</td>
-        <td>${r.year||'—'}</td>
+        <td>${date}</td><td class="artist-cell">${esc(r.artist||'—')}</td>
+        <td class="album-cell">${esc(r.album||'—')}</td><td>${r.year||'—'}</td>
         <td>${esc(r.genre||'—')}</td>
-        <td class="grade-cell" data-grade="${gradeFirst}">${r.grade||'—'}</td>
-        <td style="text-align:center">${boolCell(r.full_listen)}</td>
-        <td style="text-align:center">${boolCell(r.relistenable)}</td>
-        <td>${thoughtsTd}</td>
+        <td class="grade-cell" data-grade="${gf}">${r.grade||'—'}</td>
+        <td style="text-align:center">${bool(r.full_listen)}</td>
+        <td style="text-align:center">${bool(r.relistenable)}</td>
+        <td>${r.thoughts?`<div class="thoughts-short">${esc(r.thoughts)}</div>`:'—'}</td>
         <td><div class="row-actions">
           <button class="row-btn edit" onclick="openEdit('${r.id}')">Edit</button>
           <button class="row-btn del"  onclick="openDelete('${r.id}')">Del</button>
-        </div></td>
-      </tr>`;
+        </div></td></tr>`;
     }).join('');
-
-    document.getElementById('tableWrap').innerHTML = `
-      <table><thead><tr>${thead}</tr></thead><tbody>${tbody}</tbody></table>`;
+    document.getElementById('tableWrap').innerHTML = `<table><thead><tr>${thead}</tr></thead><tbody>${tbody}</tbody></table>`;
   }
 
-  // ── MOBILE CARDS ─────────────────────────────────────────────────
   function renderCards(filtered) {
-    if (!filtered.length) {
-      document.getElementById('cardList').innerHTML = '<div class="loading">No records found.</div>';
-      return;
-    }
-    const html = filtered.map(r => {
-      const gradeFirst = r.grade ? r.grade.replace(/[^A-Za-z]/g,'').toUpperCase() : '';
-      const date = r.added_at
-        ? new Date(r.added_at).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})
-        : '';
+    if (!filtered.length) { document.getElementById('cardList').innerHTML='<div class="loading">No records found.</div>'; return; }
+    document.getElementById('cardList').innerHTML = filtered.map(r => {
+      const gf = r.grade?r.grade.replace(/[^A-Za-z]/g,'').toUpperCase():'';
+      const date = r.added_at?new Date(r.added_at).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}):'';
       const meta = [
-        r.year    ? `<span class="card-meta-item">Year <span>${r.year}</span></span>` : '',
-        r.genre   ? `<span class="card-meta-item">Genre <span>${esc(r.genre)}</span></span>` : '',
-        r.country ? `<span class="card-meta-item">Country <span>${esc(r.country)}</span></span>` : '',
-        r.format  ? `<span class="card-meta-item">Format <span>${esc(r.format)}</span></span>` : '',
-        r.full_listen !== null ? `<span class="card-meta-item">Full <span>${r.full_listen?'Yes':'No'}</span></span>` : '',
+        r.year    ?`<span class="card-meta-item">Year <span>${r.year}</span></span>`:'',
+        r.genre   ?`<span class="card-meta-item">Genre <span>${esc(r.genre)}</span></span>`:'',
+        r.country ?`<span class="card-meta-item">Country <span>${esc(r.country)}</span></span>`:'',
+        r.format  ?`<span class="card-meta-item">Format <span>${esc(r.format)}</span></span>`:'',
+        r.full_listen!==null?`<span class="card-meta-item">Full <span>${r.full_listen?'Yes':'No'}</span></span>`:'',
       ].filter(Boolean).join('');
-
       return `<div class="album-card">
         <div class="card-top">
-          <div>
-            <div class="card-artist">${esc(r.artist||'—')}</div>
-            <div class="card-album">${esc(r.album||'—')}</div>
-          </div>
-          ${r.grade ? `<div class="card-grade" data-grade="${gradeFirst}">${r.grade}</div>` : ''}
+          <div><div class="card-artist">${esc(r.artist||'—')}</div><div class="card-album">${esc(r.album||'—')}</div></div>
+          ${r.grade?`<div class="card-grade" data-grade="${gf}">${r.grade}</div>`:''}
         </div>
-        ${meta ? `<div class="card-meta">${meta}</div>` : ''}
-        ${r.thoughts ? `<div class="card-thoughts">${esc(r.thoughts)}</div>` : ''}
+        ${meta?`<div class="card-meta">${meta}</div>`:''}
+        ${r.thoughts?`<div class="card-thoughts">${esc(r.thoughts)}</div>`:''}
         <div class="card-footer">
           <span class="card-date">${date}</span>
           <div class="row-actions">
@@ -1018,223 +799,147 @@
         </div>
       </div>`;
     }).join('');
-    document.getElementById('cardList').innerHTML = html;
   }
 
-  // ── EDIT MODAL ───────────────────────────────────────────────────
-  const GRADE_OPTS = ['A>','A','<A','B>','B','<B','C>','C','<C','D>','D','<D','F>','F'];
+  // ── EDIT ──
+  const GRADE_OPTS  = ['A>','A','<A','B>','B','<B','C>','C','<C','D>','D','<D','F>','F'];
   const FORMAT_OPTS = ['Full Length','EP','Demo','Single','Concert'];
 
   function openEdit(id) {
-    const r = allRecords.find(x => x.id === id);
-    if (!r) return;
+    const r = allRecords.find(x=>x.id===id); if (!r) return;
     editingId = id;
-
-    const f = document.getElementById('editFields');
-    f.innerHTML = `
-      <div class="field">
-        <label>Artist *</label>
-        <input type="text" id="e_artist" value="${esc(r.artist||'')}" required/>
-      </div>
-      <div class="field">
-        <label>Album *</label>
-        <input type="text" id="e_album" value="${esc(r.album||'')}" required/>
-      </div>
-      <div class="field">
-        <label>Year</label>
-        <input type="number" id="e_year" value="${r.year||''}" min="1900" max="2099"/>
-      </div>
-      <div class="field">
-        <label>Country</label>
-        <input type="text" id="e_country" value="${esc(r.country||'')}"/>
-      </div>
-      <div class="field full">
-        <label>Format</label>
-        <div class="pill-group">
-          ${FORMAT_OPTS.map(o=>`
-            <input type="radio" name="e_format" id="ef_${o.replace(/\s/g,'_')}" value="${o}"
-              ${r.format===o?'checked':''}/><label for="ef_${o.replace(/\s/g,'_')}">${o}</label>
-          `).join('')}
-        </div>
-      </div>
-      <div class="field full">
-        <label>Genre</label>
-        <input type="text" id="e_genre" value="${esc(r.genre||'')}"/>
-      </div>
-      <div class="field full">
-        <label>Standout Tracks</label>
-        <input type="text" id="e_standouts" value="${esc(Array.isArray(r.standouts)?r.standouts.join(', '):(r.standouts||''))}"/>
-      </div>
-      <div class="field full">
-        <label>Thoughts</label>
-        <textarea id="e_thoughts">${esc(r.thoughts||'')}</textarea>
-      </div>
-      <div class="field full">
-        <label>Grade</label>
-        <div class="grade-group">
-          ${GRADE_OPTS.map(g=>{
-            const id2 = 'eg_'+g.replace(/[^a-zA-Z0-9]/g,'_');
-            return `<input type="radio" name="e_grade" id="${id2}" value="${g}"
-              ${r.grade===g?'checked':''}/><label for="${id2}">${esc(g)}</label>`;
-          }).join('')}
-        </div>
-      </div>
-      <div class="field">
-        <label>Full Listen?</label>
-        <div class="pill-group">
-          <input type="radio" name="e_full_listen" id="efl_yes" value="yes" ${r.full_listen===true?'checked':''}/><label for="efl_yes">Yes</label>
-          <input type="radio" name="e_full_listen" id="efl_no"  value="no"  ${r.full_listen===false?'checked':''}/><label for="efl_no">No</label>
-        </div>
-      </div>
-      <div class="field">
-        <label>Relistenable?</label>
-        <div class="pill-group">
-          <input type="radio" name="e_relistenable" id="erl_yes" value="yes" ${r.relistenable===true?'checked':''}/><label for="erl_yes">Yes</label>
-          <input type="radio" name="e_relistenable" id="erl_no"  value="no"  ${r.relistenable===false?'checked':''}/><label for="erl_no">No</label>
-        </div>
-      </div>
-    `;
+    document.getElementById('editFields').innerHTML = `
+      <div class="field"><label>Artist *</label><input type="text" id="e_artist" value="${esc(r.artist||'')}"/></div>
+      <div class="field"><label>Album *</label><input type="text" id="e_album" value="${esc(r.album||'')}"/></div>
+      <div class="field"><label>Year</label><input type="number" id="e_year" value="${r.year||''}" min="1900" max="2099"/></div>
+      <div class="field"><label>Country</label><input type="text" id="e_country" value="${esc(r.country||'')}"/></div>
+      <div class="field full"><label>Format</label><div class="pill-group">
+        ${FORMAT_OPTS.map(o=>`<input type="radio" name="e_format" id="ef_${o.replace(/\s/g,'_')}" value="${o}" ${r.format===o?'checked':''}/><label for="ef_${o.replace(/\s/g,'_')}">${o}</label>`).join('')}
+      </div></div>
+      <div class="field full"><label>Genre</label><input type="text" id="e_genre" value="${esc(r.genre||'')}"/></div>
+      <div class="field full"><label>Standout Tracks</label><input type="text" id="e_standouts" value="${esc(Array.isArray(r.standouts)?r.standouts.join(', '):(r.standouts||''))}"/></div>
+      <div class="field full"><label>Thoughts</label><textarea id="e_thoughts">${esc(r.thoughts||'')}</textarea></div>
+      <div class="field full"><label>Grade</label><div class="grade-group">
+        ${GRADE_OPTS.map(g=>{const gid='eg_'+g.replace(/[^a-zA-Z0-9]/g,'_');return`<input type="radio" name="e_grade" id="${gid}" value="${g}" ${r.grade===g?'checked':''}/><label for="${gid}">${esc(g)}</label>`;}).join('')}
+      </div></div>
+      <div class="field"><label>Full Listen?</label><div class="pill-group">
+        <input type="radio" name="e_full_listen" id="efl_yes" value="yes" ${r.full_listen===true?'checked':''}/><label for="efl_yes">Yes</label>
+        <input type="radio" name="e_full_listen" id="efl_no"  value="no"  ${r.full_listen===false?'checked':''}/><label for="efl_no">No</label>
+      </div></div>
+      <div class="field"><label>Relistenable?</label><div class="pill-group">
+        <input type="radio" name="e_relistenable" id="erl_yes" value="yes" ${r.relistenable===true?'checked':''}/><label for="erl_yes">Yes</label>
+        <input type="radio" name="e_relistenable" id="erl_no"  value="no"  ${r.relistenable===false?'checked':''}/><label for="erl_no">No</label>
+      </div></div>`;
     document.getElementById('editModal').classList.add('open');
   }
 
   async function saveEdit() {
     const btn = document.getElementById('editSaveBtn');
-    btn.disabled = true;
-    btn.textContent = '— Saving... —';
-
+    btn.disabled = true; btn.textContent = '— Saving... —';
     const sRaw = document.getElementById('e_standouts').value;
-    const standoutsArr = sRaw ? sRaw.split(',').map(s=>s.trim()).filter(Boolean) : null;
-    const gradeEl = document.querySelector('input[name="e_grade"]:checked');
-    const fmtEl   = document.querySelector('input[name="e_format"]:checked');
-    const flEl    = document.querySelector('input[name="e_full_listen"]:checked');
-    const rlEl    = document.querySelector('input[name="e_relistenable"]:checked');
-
+    const standoutsArr = sRaw?sRaw.split(',').map(s=>s.trim()).filter(Boolean):null;
+    const gradeEl=document.querySelector('input[name="e_grade"]:checked');
+    const fmtEl=document.querySelector('input[name="e_format"]:checked');
+    const flEl=document.querySelector('input[name="e_full_listen"]:checked');
+    const rlEl=document.querySelector('input[name="e_relistenable"]:checked');
     const payload = {
-      artist:       document.getElementById('e_artist').value.trim(),
-      album:        document.getElementById('e_album').value.trim(),
-      year:         parseInt(document.getElementById('e_year').value) || null,
-      country:      document.getElementById('e_country').value.trim() || null,
-      format:       fmtEl ? fmtEl.value : null,
-      genre:        document.getElementById('e_genre').value.trim() || null,
-      standouts:    standoutsArr,
-      thoughts:     document.getElementById('e_thoughts').value.trim() || null,
-      grade:        gradeEl ? gradeEl.value : null,
-      full_listen:  flEl ? flEl.value === 'yes' : null,
-      relistenable: rlEl ? rlEl.value === 'yes' : null,
+      artist: document.getElementById('e_artist').value.trim(),
+      album:  document.getElementById('e_album').value.trim(),
+      year:   parseInt(document.getElementById('e_year').value)||null,
+      country:document.getElementById('e_country').value.trim()||null,
+      format: fmtEl?fmtEl.value:null,
+      genre:  document.getElementById('e_genre').value.trim()||null,
+      standouts: standoutsArr,
+      thoughts: document.getElementById('e_thoughts').value.trim()||null,
+      grade: gradeEl?gradeEl.value:null,
+      full_listen:  flEl?flEl.value==='yes':null,
+      relistenable: rlEl?rlEl.value==='yes':null,
     };
-
     const { error } = await db.from('albums').update(payload).eq('id', editingId);
-    if (error) {
-      showToast('editToast', 'Error: ' + error.message, 'error');
-    } else {
-      closeModal('editModal');
-      await loadLibrary();
-    }
-    btn.disabled = false;
-    btn.textContent = '— Save Changes —';
+    if (error) showToast('editToast','Error: '+error.message,'error');
+    else { closeModal('editModal'); await loadLibrary(); }
+    btn.disabled=false; btn.textContent='— Save Changes —';
   }
 
-  // ── DELETE ───────────────────────────────────────────────────────
+  // ── DELETE ──
   function openDelete(id) {
-    const r = allRecords.find(x => x.id === id);
-    if (!r) return;
+    const r = allRecords.find(x=>x.id===id); if (!r) return;
     document.getElementById('confirmMsg').innerHTML =
       `Delete <strong>${esc(r.artist)}</strong> — <strong>${esc(r.album)}</strong>?<br>This cannot be undone.`;
     const btn = document.getElementById('confirmDeleteBtn');
     btn.onclick = async () => {
-      btn.disabled = true;
-      btn.textContent = '— Deleting... —';
+      btn.disabled=true; btn.textContent='— Deleting... —';
       const { error } = await db.from('albums').delete().eq('id', id);
-      if (!error) {
-        closeModal('confirmModal');
-        await loadLibrary();
-      }
-      btn.disabled = false;
-      btn.textContent = '— Delete —';
+      if (!error) { closeModal('confirmModal'); await loadLibrary(); }
+      btn.disabled=false; btn.textContent='— Delete —';
     };
     document.getElementById('confirmModal').classList.add('open');
   }
 
-  // ── EXPORT CSV ───────────────────────────────────────────────────
+  // ── EXPORT ──
   function exportCSV() {
     if (!allRecords.length) return;
     const cols = ['artist','album','year','country','format','genre','standouts','thoughts','grade','full_listen','relistenable','added_at'];
-    const header = cols.join(',');
     const rows = allRecords.map(r => cols.map(c => {
       let v = r[c];
       if (Array.isArray(v)) v = v.join('; ');
-      if (v === null || v === undefined) v = '';
-      v = String(v).replace(/"/g, '""');
-      return `"${v}"`;
+      if (v===null||v===undefined) v='';
+      return `"${String(v).replace(/"/g,'""')}"`;
     }).join(','));
-    const csv = [header, ...rows].join('\n');
-    const blob = new Blob([csv], { type: 'text/csv' });
-    const url  = URL.createObjectURL(blob);
-    const a    = document.createElement('a');
-    a.href     = url;
-    a.download = 'metal-tracker-export.csv';
-    a.click();
-    URL.revokeObjectURL(url);
+    const blob = new Blob([[cols.join(','),...rows].join('\n')],{type:'text/csv'});
+    const a = Object.assign(document.createElement('a'),{href:URL.createObjectURL(blob),download:'metal-tracker-export.csv'});
+    a.click(); URL.revokeObjectURL(a.href);
   }
 
-  // ── IMPORT ───────────────────────────────────────────────────────
+  // ── IMPORT ──
   function openImport() {
-    importParsed = [];
-    document.getElementById('importPreview').style.display = 'none';
-    document.getElementById('importConfirmBtn').disabled = true;
-    document.getElementById('importFileInput').value = '';
+    importParsed=[];
+    document.getElementById('importPreview').style.display='none';
+    document.getElementById('importConfirmBtn').disabled=true;
+    document.getElementById('importFileInput').value='';
     document.getElementById('importModal').classList.add('open');
   }
-
   const dropZone = document.getElementById('importDropZone');
-  dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('drag'); });
-  dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag'));
-  dropZone.addEventListener('drop', e => {
-    e.preventDefault();
-    dropZone.classList.remove('drag');
-    if (e.dataTransfer.files[0]) handleImportFile(e.dataTransfer.files[0]);
-  });
+  dropZone.addEventListener('dragover', e=>{e.preventDefault();dropZone.classList.add('drag');});
+  dropZone.addEventListener('dragleave', ()=>dropZone.classList.remove('drag'));
+  dropZone.addEventListener('drop', e=>{e.preventDefault();dropZone.classList.remove('drag');if(e.dataTransfer.files[0])handleImportFile(e.dataTransfer.files[0]);});
 
   function handleImportFile(file) {
     if (!file) return;
     const reader = new FileReader();
     reader.onload = e => {
-      const text = e.target.result;
       try {
-        importParsed = file.name.endsWith('.json') ? parseJSON(text) : parseCSV(text);
+        importParsed = file.name.endsWith('.json') ? parseJSON(e.target.result) : parseCSV(e.target.result);
         const preview = document.getElementById('importPreview');
-        preview.style.display = 'block';
+        preview.style.display='block';
         preview.textContent = `✓ Found ${importParsed.length} record(s). Preview:\n`
           + importParsed.slice(0,3).map(r=>`  ${r.artist} — ${r.album} (${r.year||'?'}) ${r.grade||''}`).join('\n')
-          + (importParsed.length > 3 ? `\n  ... and ${importParsed.length-3} more` : '');
-        document.getElementById('importConfirmBtn').disabled = false;
-      } catch(err) {
-        showToast('importToast', 'Parse error: ' + err.message, 'error');
-      }
+          + (importParsed.length>3?`\n  ... and ${importParsed.length-3} more`:'');
+        document.getElementById('importConfirmBtn').disabled=false;
+      } catch(err) { showToast('importToast','Parse error: '+err.message,'error'); }
     };
     reader.readAsText(file);
   }
 
   function parseCSV(text) {
     const lines = text.trim().split('\n');
-    const headers = lines[0].split(',').map(h => h.replace(/^"|"$/g,'').trim().toLowerCase());
+    const headers = lines[0].split(',').map(h=>h.replace(/^"|"$/g,'').trim().toLowerCase());
     return lines.slice(1).filter(l=>l.trim()).map(line => {
-      const vals = [];
-      let cur = '', inQ = false;
-      for (let i = 0; i < line.length; i++) {
-        if (line[i] === '"') { inQ = !inQ; }
-        else if (line[i] === ',' && !inQ) { vals.push(cur); cur = ''; }
-        else cur += line[i];
+      const vals=[]; let cur='',inQ=false;
+      for (let i=0;i<line.length;i++) {
+        if (line[i]==='"') inQ=!inQ;
+        else if (line[i]===','&&!inQ){vals.push(cur);cur='';}
+        else cur+=line[i];
       }
       vals.push(cur);
-      const obj = {};
-      headers.forEach((h, i) => {
-        let v = (vals[i]||'').replace(/^"|"$/g,'').trim();
-        if (h === 'year') v = parseInt(v)||null;
-        else if (h === 'full_listen' || h === 'relistenable') v = v===''?null : v==='true'||v==='yes'||v==='1';
-        else if (h === 'standouts') v = v ? v.split(';').map(s=>s.trim()).filter(Boolean) : null;
-        else v = v || null;
-        obj[h] = v;
+      const obj={};
+      headers.forEach((h,i)=>{
+        let v=(vals[i]||'').replace(/^"|"$/g,'').trim();
+        if (h==='year') v=parseInt(v)||null;
+        else if (h==='full_listen'||h==='relistenable') v=v===''?null:(v==='true'||v==='yes'||v==='1');
+        else if (h==='standouts') v=v?v.split(';').map(s=>s.trim()).filter(Boolean):null;
+        else v=v||null;
+        obj[h]=v;
       });
       return obj;
     });
@@ -1243,82 +948,57 @@
   function parseJSON(text) {
     const arr = JSON.parse(text);
     if (!Array.isArray(arr)) throw new Error('JSON must be an array of objects');
-    return arr.map(r => ({
-      artist:       r.artist || null,
-      album:        r.album  || null,
-      year:         parseInt(r.year)||null,
-      country:      r.country||null,
-      format:       r.format||null,
-      genre:        r.genre||null,
-      standouts:    Array.isArray(r.standouts)?r.standouts:(r.standouts?[r.standouts]:null),
-      thoughts:     r.thoughts||null,
-      grade:        r.grade||null,
-      full_listen:  r.full_listen===null||r.full_listen===undefined?null:Boolean(r.full_listen),
-      relistenable: r.relistenable===null||r.relistenable===undefined?null:Boolean(r.relistenable),
+    return arr.map(r=>({
+      artist:r.artist||null, album:r.album||null, year:parseInt(r.year)||null,
+      country:r.country||null, format:r.format||null, genre:r.genre||null,
+      standouts:Array.isArray(r.standouts)?r.standouts:(r.standouts?[r.standouts]:null),
+      thoughts:r.thoughts||null, grade:r.grade||null,
+      full_listen:r.full_listen==null?null:Boolean(r.full_listen),
+      relistenable:r.relistenable==null?null:Boolean(r.relistenable),
     }));
   }
 
   async function confirmImport() {
     if (!importParsed.length) return;
     const btn = document.getElementById('importConfirmBtn');
-    btn.disabled = true;
-    btn.textContent = '— Importing... —';
-
-    const BATCH = 50;
-    let errors = 0;
-    for (let i = 0; i < importParsed.length; i += BATCH) {
-      const { error } = await db.from('albums').insert(importParsed.slice(i, i + BATCH));
-      if (error) { errors++; console.error(error); }
+    btn.disabled=true; btn.textContent='— Importing... —';
+    let errors=0;
+    for (let i=0;i<importParsed.length;i+=50) {
+      const {error} = await db.from('albums').insert(importParsed.slice(i,i+50));
+      if (error){errors++;console.error(error);}
     }
-    if (errors) {
-      showToast('importToast', `Done with ${errors} batch error(s). Check console.`, 'error');
-    } else {
-      closeModal('importModal');
-      await loadLibrary();
-    }
-    btn.disabled = false;
-    btn.textContent = '— Import Records —';
+    if (errors) showToast('importToast',`Done with ${errors} batch error(s). Check console.`,'error');
+    else { closeModal('importModal'); await loadLibrary(); }
+    btn.disabled=false; btn.textContent='— Import Records —';
   }
 
-  // ── HELPERS ──────────────────────────────────────────────────────
-  function closeModal(id) {
-    document.getElementById(id).classList.remove('open');
+  // ── HELPERS ──
+  function closeModal(id){document.getElementById(id).classList.remove('open');}
+  function showToast(id,msg,type){
+    const t=document.getElementById(id);
+    t.textContent=msg; t.className='toast '+type; t.style.display='block';
+    setTimeout(()=>{t.style.display='none';},4500);
   }
-
-  function showToast(id, msg, type) {
-    const t = document.getElementById(id);
-    t.textContent = msg;
-    t.className = 'toast ' + type;
-    t.style.display = 'block';
-    setTimeout(() => { t.style.display = 'none'; }, 4500);
-  }
-
-  function esc(str) {
-    return String(str)
-      .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-  }
-
-  function setSort(col) {
-    if (sortCol === col) sortDir = sortDir === 'asc' ? 'desc' : 'asc';
-    else { sortCol = col; sortDir = 'asc'; }
+  function esc(str){return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+  function setSort(col){
+    if(sortCol===col)sortDir=sortDir==='asc'?'desc':'asc';
+    else{sortCol=col;sortDir='asc';}
     renderAll();
   }
-
-  function clearFilters() {
-    document.getElementById('searchInput').value = '';
-    document.getElementById('yearFilter').value  = '';
-    document.getElementById('gradeFilter').value = '';
+  function clearFilters(){
+    document.getElementById('searchInput').value='';
+    document.getElementById('yearFilter').value='';
+    document.getElementById('gradeFilter').value='';
     renderAll();
   }
-
-  // Close modals on overlay click
-  document.querySelectorAll('.modal-overlay').forEach(o => {
-    o.addEventListener('click', e => { if (e.target === o) o.classList.remove('open'); });
+  document.querySelectorAll('.modal-overlay').forEach(o=>{
+    o.addEventListener('click',e=>{if(e.target===o)o.classList.remove('open');});
   });
+  document.getElementById('searchInput').addEventListener('input',renderAll);
+  document.getElementById('yearFilter').addEventListener('input',renderAll);
+  document.getElementById('gradeFilter').addEventListener('change',renderAll);
 
-  document.getElementById('searchInput').addEventListener('input', renderAll);
-  document.getElementById('yearFilter').addEventListener('input', renderAll);
-  document.getElementById('gradeFilter').addEventListener('change', renderAll);
+  init();
 </script>
 </body>
 </html>
