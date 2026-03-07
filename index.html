@@ -64,23 +64,23 @@
       text-transform: uppercase;
       margin-top: 0.6rem;
     }
-    .logout-btn {
+    .auth-btn {
       position: absolute;
       right: 1.25rem;
       top: 50%;
       transform: translateY(-50%);
       background: none;
-      border: 1px solid var(--border);
+      border: none;
       color: var(--muted);
       font-family: var(--mono);
-      font-size: 0.62rem;
-      letter-spacing: 2px;
-      padding: 0.4rem 0.85rem;
+      font-size: 0.68rem;
+      letter-spacing: 3px;
+      padding: 0.4rem 0.5rem;
       cursor: pointer;
-      transition: all 0.15s;
-      border-radius: 2px;
+      transition: color 0.15s;
+      text-transform: uppercase;
     }
-    .logout-btn:hover { border-color: var(--accent); color: var(--accent2); }
+    .auth-btn:hover { color: var(--text); }
 
     /* LOGIN */
     #login-screen {
@@ -445,22 +445,28 @@
 <header>
   <h1>Metal Tracker</h1>
   <p class="subtitle">2026 &mdash; Album Log</p>
-  <button class="logout-btn" id="logoutBtn" onclick="logout()" style="display:none">Sign Out</button>
+  <button class="auth-btn" id="authBtn" onclick="handleAuthBtn()">Authenticate</button>
 </header>
 
-<!-- LOGIN -->
-<div id="login-screen">
-  <div class="login-box">
-    <h2>Sign In</h2>
-    <div class="field">
+<!-- LOGIN MODAL -->
+<div class="modal-overlay" id="loginModal">
+  <div class="modal" style="max-width:380px">
+    <div class="modal-header">
+      <span class="modal-title">Authenticate</span>
+      <button class="modal-close" onclick="closeModal('loginModal')">&times;</button>
+    </div>
+    <div class="field" style="margin-bottom:1.2rem">
       <label for="loginEmail">Email</label>
       <input type="email" id="loginEmail" placeholder="your@email.com"/>
     </div>
-    <div class="field">
+    <div class="field" style="margin-bottom:1.2rem">
       <label for="loginPassword">Password</label>
       <input type="password" id="loginPassword" placeholder="••••••••"/>
     </div>
-    <button class="submit-btn" id="loginBtn" onclick="login()">— Enter —</button>
+    <div class="modal-actions">
+      <button class="modal-cancel" onclick="closeModal('loginModal')">Cancel</button>
+      <button class="modal-save" id="loginBtn" onclick="login()">— Enter —</button>
+    </div>
     <div class="login-error" id="loginError"></div>
   </div>
 </div>
@@ -468,12 +474,12 @@
 <!-- MAIN UI -->
 <div id="main-ui">
   <nav>
-    <button class="nav-btn active" id="nav-log" onclick="showView('log', this)">Log Album</button>
-    <button class="nav-btn" id="nav-library" onclick="showView('library', this)">Library</button>
+    <button class="nav-btn" id="nav-log" onclick="showView('log', this)" style="display:none">Log Album</button>
+    <button class="nav-btn active" id="nav-library" onclick="showView('library', this)">Library</button>
   </nav>
 
   <!-- LOG FORM -->
-  <div id="view-log" class="view active">
+  <div id="view-log" class="view">
     <form id="albumForm">
       <div class="form-grid">
         <div class="field"><label for="artist">Artist *</label><input type="text" id="artist" required placeholder="e.g. Darkthrone"/></div>
@@ -536,7 +542,7 @@
   <div id="view-library" class="view">
     <div class="library-top">
       <div class="count-line" id="countLine"></div>
-      <div class="library-actions">
+      <div class="library-actions" id="libraryActions" style="display:none">
         <button class="action-btn" onclick="openImport()">↑ Import</button>
         <button class="action-btn" onclick="exportCSV()">↓ Export CSV</button>
       </div>
@@ -629,11 +635,29 @@
   let allRecords = [], sortCol = 'added_at', sortDir = 'desc';
   let editingId = null, importParsed = [];
 
+  let isAuthed = false;
+
   // ── AUTH ──
   async function init() {
     const { data: { session } } = await db.auth.getSession();
-    if (session) showApp();
+    if (session) {
+      showApp(true);
+    } else {
+      showApp(false);
+    }
   }
+
+  function handleAuthBtn() {
+    if (isAuthed) {
+      logout();
+    } else {
+      document.getElementById('loginError').textContent = '';
+      document.getElementById('loginEmail').value = '';
+      document.getElementById('loginPassword').value = '';
+      document.getElementById('loginModal').classList.add('open');
+    }
+  }
+
   async function login() {
     const email = document.getElementById('loginEmail').value.trim();
     const password = document.getElementById('loginPassword').value;
@@ -644,21 +668,43 @@
     if (error) {
       errEl.textContent = 'Invalid email or password.';
       btn.disabled = false; btn.textContent = '— Enter —';
-    } else { showApp(); }
+    } else {
+      closeModal('loginModal');
+      showApp(true);
+      loadLibrary();
+    }
+    btn.disabled = false; btn.textContent = '— Enter —';
   }
+
   async function logout() {
     await db.auth.signOut();
-    document.getElementById('main-ui').style.display = 'none';
-    document.getElementById('login-screen').style.display = 'flex';
-    document.getElementById('logoutBtn').style.display = 'none';
-    document.getElementById('loginEmail').value = '';
-    document.getElementById('loginPassword').value = '';
+    showApp(false);
+    loadLibrary();
   }
-  function showApp() {
-    document.getElementById('login-screen').style.display = 'none';
+
+  function showApp(authed) {
+    isAuthed = authed;
     document.getElementById('main-ui').style.display = 'block';
-    document.getElementById('logoutBtn').style.display = 'block';
+    document.getElementById('authBtn').textContent = authed ? 'Sign Out' : 'Authenticate';
+
+    document.getElementById('libraryActions').style.display = authed ? 'flex' : 'none';
+    // Show/hide Log Album tab
+    document.getElementById('nav-log').style.display = authed ? '' : 'none';
+
+    // Always show library as active for guests; restore log for authed
+    if (authed) {
+      document.getElementById('nav-library').classList.remove('active');
+      document.getElementById('nav-log').classList.add('active');
+      document.getElementById('view-log').classList.add('active');
+      document.getElementById('view-library').classList.remove('active');
+    } else {
+      document.getElementById('nav-library').classList.add('active');
+      document.getElementById('view-library').classList.add('active');
+      document.getElementById('view-log').classList.remove('active');
+      loadLibrary();
+    }
   }
+
   document.getElementById('loginPassword').addEventListener('keydown', e => { if (e.key === 'Enter') login(); });
 
   // ── NAV ──
@@ -747,7 +793,7 @@
       {key:'thoughts',label:'Thoughts'},{key:'_actions',label:''},
     ];
     const thead = cols.map(c => {
-      if (c.key==='_actions') return `<th class="no-sort"></th>`;
+      if (c.key==='_actions') return isAuthed ? `<th class="no-sort"></th>` : '';
       const isSorted = sortCol===c.key, arrow=sortDir==='asc'?'↑':'↓';
       return `<th class="${isSorted?'sorted':''}" onclick="setSort('${c.key}')">${c.label}<span class="sort-arrow">${isSorted?arrow:'↕'}</span></th>`;
     }).join('');
@@ -763,10 +809,10 @@
         <td style="text-align:center">${bool(r.full_listen)}</td>
         <td style="text-align:center">${bool(r.relistenable)}</td>
         <td>${r.thoughts?`<div class="thoughts-short">${esc(r.thoughts)}</div>`:'—'}</td>
-        <td><div class="row-actions">
+        <td>${isAuthed?`<div class="row-actions">
           <button class="row-btn edit" onclick="openEdit('${r.id}')">Edit</button>
           <button class="row-btn del"  onclick="openDelete('${r.id}')">Del</button>
-        </div></td></tr>`;
+        </div>`:''}</td></tr>`;
     }).join('');
     document.getElementById('tableWrap').innerHTML = `<table><thead><tr>${thead}</tr></thead><tbody>${tbody}</tbody></table>`;
   }
@@ -792,10 +838,10 @@
         ${r.thoughts?`<div class="card-thoughts">${esc(r.thoughts)}</div>`:''}
         <div class="card-footer">
           <span class="card-date">${date}</span>
-          <div class="row-actions">
+          ${isAuthed?`<div class="row-actions">
             <button class="row-btn edit" onclick="openEdit('${r.id}')">Edit</button>
             <button class="row-btn del"  onclick="openDelete('${r.id}')">Del</button>
-          </div>
+          </div>`:''}
         </div>
       </div>`;
     }).join('');
