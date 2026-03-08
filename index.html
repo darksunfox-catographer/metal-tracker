@@ -428,7 +428,7 @@
       .card-list { display: block; }
       .library-top { flex-direction: column; align-items: stretch; }
       .library-actions { justify-content: flex-end; }
-      .logout-btn { font-size: 0.55rem; padding: 0.35rem 0.6rem; right: 0.75rem; }
+      .auth-btn { font-size: 0.55rem; padding: 0.35rem 0.6rem; right: 0.75rem; }
     }
     @media (min-width: 681px) {
       .table-wrap-desktop { display: block; }
@@ -539,7 +539,7 @@
   </div>
 
   <!-- LIBRARY -->
-  <div id="view-library" class="view">
+  <div id="view-library" class="view active">
     <div class="library-top">
       <div class="count-line" id="countLine"></div>
       <div class="library-actions" id="libraryActions" style="display:none">
@@ -688,10 +688,8 @@
     document.getElementById('authBtn').textContent = authed ? 'Sign Out' : 'Authenticate';
 
     document.getElementById('libraryActions').style.display = authed ? 'flex' : 'none';
-    // Show/hide Log Album tab
     document.getElementById('nav-log').style.display = authed ? '' : 'none';
 
-    // Always show library as active for guests; restore log for authed
     if (authed) {
       document.getElementById('nav-library').classList.remove('active');
       document.getElementById('nav-log').classList.add('active');
@@ -790,10 +788,13 @@
       {key:'added_at',label:'Date'},{key:'artist',label:'Artist'},{key:'album',label:'Album'},
       {key:'year',label:'Year'},{key:'genre',label:'Genre'},{key:'grade',label:'Grade'},
       {key:'full_listen',label:'Full'},{key:'relistenable',label:'Re-listen'},
-      {key:'thoughts',label:'Thoughts'},{key:'_actions',label:''},
+      {key:'thoughts',label:'Thoughts'},
     ];
+    // Only add actions column when authenticated
+    if (isAuthed) cols.push({key:'_actions',label:''});
+
     const thead = cols.map(c => {
-      if (c.key==='_actions') return isAuthed ? `<th class="no-sort"></th>` : '';
+      if (c.key==='_actions') return `<th class="no-sort"></th>`;
       const isSorted = sortCol===c.key, arrow=sortDir==='asc'?'↑':'↓';
       return `<th class="${isSorted?'sorted':''}" onclick="setSort('${c.key}')">${c.label}<span class="sort-arrow">${isSorted?arrow:'↕'}</span></th>`;
     }).join('');
@@ -801,6 +802,10 @@
       const date = r.added_at ? new Date(r.added_at).toLocaleDateString('en-US',{month:'short',day:'numeric'}) : '—';
       const gf = r.grade ? r.grade.replace(/[^A-Za-z]/g,'').toUpperCase() : '';
       const bool = v => v===true?'<span class="bool-yes">✓</span>':v===false?'<span class="bool-no">–</span>':'—';
+      const actionsTd = isAuthed ? `<td><div class="row-actions">
+          <button class="row-btn edit" data-id="${r.id}">Edit</button>
+          <button class="row-btn del"  data-id="${r.id}">Del</button>
+        </div></td>` : '';
       return `<tr>
         <td>${date}</td><td class="artist-cell">${esc(r.artist||'—')}</td>
         <td class="album-cell">${esc(r.album||'—')}</td><td>${r.year||'—'}</td>
@@ -809,10 +814,7 @@
         <td style="text-align:center">${bool(r.full_listen)}</td>
         <td style="text-align:center">${bool(r.relistenable)}</td>
         <td>${r.thoughts?`<div class="thoughts-short">${esc(r.thoughts)}</div>`:'—'}</td>
-        <td>${isAuthed?`<div class="row-actions">
-          <button class="row-btn edit" data-id="${r.id}">Edit</button>
-          <button class="row-btn del"  data-id="${r.id}">Del</button>
-        </div>`:''}</td></tr>`;
+        ${actionsTd}</tr>`;
     }).join('');
     document.getElementById('tableWrap').innerHTML = `<table><thead><tr>${thead}</tr></thead><tbody>${tbody}</tbody></table>`;
   }
@@ -851,9 +853,15 @@
   const GRADE_OPTS  = ['A>','A','<A','B>','B','<B','C>','C','<C','D>','D','<D','F>','F'];
   const FORMAT_OPTS = ['Full Length','EP','Demo','Single','Concert'];
 
+  // Helper to find a record by id with loose comparison (data-id is always a string)
+  function findRecord(id) {
+    return allRecords.find(x => String(x.id) === String(id));
+  }
+
   function openEdit(id) {
-    const r = allRecords.find(x=>x.id===id); if (!r) return;
-    editingId = id;
+    const r = findRecord(id);
+    if (!r) return;
+    editingId = r.id; // store the original typed id from the record
     document.getElementById('editFields').innerHTML = `
       <div class="field"><label>Artist *</label><input type="text" id="e_artist" value="${esc(r.artist||'')}"/></div>
       <div class="field"><label>Album *</label><input type="text" id="e_album" value="${esc(r.album||'')}"/></div>
@@ -909,14 +917,16 @@
 
   // ── DELETE ──
   function openDelete(id) {
-    const r = allRecords.find(x=>x.id===id); if (!r) return;
+    const r = findRecord(id);
+    if (!r) return;
     document.getElementById('confirmMsg').innerHTML =
       `Delete <strong>${esc(r.artist)}</strong> — <strong>${esc(r.album)}</strong>?<br>This cannot be undone.`;
     const btn = document.getElementById('confirmDeleteBtn');
     btn.onclick = async () => {
       btn.disabled=true; btn.textContent='— Deleting... —';
-      const { error } = await db.from('albums').delete().eq('id', id);
+      const { error } = await db.from('albums').delete().eq('id', r.id);
       if (!error) { closeModal('confirmModal'); await loadLibrary(); }
+      else { showToast('editToast','Error: '+error.message,'error'); }
       btn.disabled=false; btn.textContent='— Delete —';
     };
     document.getElementById('confirmModal').classList.add('open');
@@ -1047,14 +1057,14 @@
   // Event delegation for edit/delete buttons in table and cards
   document.getElementById('tableWrap').addEventListener('click', e => {
     const btn = e.target.closest('.row-btn');
-    if (!btn) return;
+    if (!btn || !btn.dataset.id) return;
     const id = btn.dataset.id;
     if (btn.classList.contains('edit')) openEdit(id);
     if (btn.classList.contains('del'))  openDelete(id);
   });
   document.getElementById('cardList').addEventListener('click', e => {
     const btn = e.target.closest('.row-btn');
-    if (!btn) return;
+    if (!btn || !btn.dataset.id) return;
     const id = btn.dataset.id;
     if (btn.classList.contains('edit')) openEdit(id);
     if (btn.classList.contains('del'))  openDelete(id);
