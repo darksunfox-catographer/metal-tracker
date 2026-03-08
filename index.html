@@ -810,8 +810,8 @@
         <td style="text-align:center">${bool(r.relistenable)}</td>
         <td>${r.thoughts?`<div class="thoughts-short">${esc(r.thoughts)}</div>`:'—'}</td>
         <td>${isAuthed?`<div class="row-actions">
-          <button class="row-btn edit" onclick="openEdit('${r.id}')">Edit</button>
-          <button class="row-btn del"  onclick="openDelete('${r.id}')">Del</button>
+          <button class="row-btn edit" data-id="${r.id}">Edit</button>
+          <button class="row-btn del"  data-id="${r.id}">Del</button>
         </div>`:''}</td></tr>`;
     }).join('');
     document.getElementById('tableWrap').innerHTML = `<table><thead><tr>${thead}</tr></thead><tbody>${tbody}</tbody></table>`;
@@ -839,8 +839,8 @@
         <div class="card-footer">
           <span class="card-date">${date}</span>
           ${isAuthed?`<div class="row-actions">
-            <button class="row-btn edit" onclick="openEdit('${r.id}')">Edit</button>
-            <button class="row-btn del"  onclick="openDelete('${r.id}')">Del</button>
+            <button class="row-btn edit" data-id="${r.id}">Edit</button>
+            <button class="row-btn del"  data-id="${r.id}">Del</button>
           </div>`:''}
         </div>
       </div>`;
@@ -1043,6 +1043,22 @@
   document.getElementById('searchInput').addEventListener('input',renderAll);
   document.getElementById('yearFilter').addEventListener('input',renderAll);
   document.getElementById('gradeFilter').addEventListener('change',renderAll);
+
+  // Event delegation for edit/delete buttons in table and cards
+  document.getElementById('tableWrap').addEventListener('click', e => {
+    const btn = e.target.closest('.row-btn');
+    if (!btn) return;
+    const id = btn.dataset.id;
+    if (btn.classList.contains('edit')) openEdit(id);
+    if (btn.classList.contains('del'))  openDelete(id);
+  });
+  document.getElementById('cardList').addEventListener('click', e => {
+    const btn = e.target.closest('.row-btn');
+    if (!btn) return;
+    const id = btn.dataset.id;
+    if (btn.classList.contains('edit')) openEdit(id);
+    if (btn.classList.contains('del'))  openDelete(id);
+  });
 
   init();
 </script>
